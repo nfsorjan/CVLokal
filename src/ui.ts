@@ -1,0 +1,201 @@
+import { safeURL } from "./domain";
+import {
+  UserRound,
+  AlignLeft,
+  BriefcaseBusiness,
+  GraduationCap,
+  Shapes,
+  Languages,
+  FolderOpen,
+  ShieldCheck,
+  Settings2,
+  Plus,
+  ChevronRight,
+  ChevronDown,
+  PanelLeftClose,
+  Menu,
+  FileText,
+  Download,
+  Undo2,
+  Redo2,
+  Check,
+  LayoutTemplate,
+  SlidersHorizontal,
+  Eye,
+  Maximize2,
+  Minus,
+  Upload,
+  MapPin,
+  Mail,
+  Phone,
+  Globe,
+  LockKeyhole,
+  Pencil,
+  LayoutGrid,
+  X,
+  ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  Trash2,
+  Copy,
+  FileJson,
+  Printer,
+  Save,
+  Monitor,
+  Palette,
+  ListOrdered,
+  Ellipsis,
+  Layers,
+  BookOpen,
+  SquarePen,
+  RefreshCw,
+  WifiOff,
+  HardDrive,
+  CheckCheck,
+  ContactRound,
+} from "lucide";
+import { t } from "./locale";
+const icons = {
+  user: UserRound,
+  profile: AlignLeft,
+  work: BriefcaseBusiness,
+  education: GraduationCap,
+  skills: Shapes,
+  language: Languages,
+  folder: FolderOpen,
+  shield: ShieldCheck,
+  settings: Settings2,
+  plus: Plus,
+  right: ChevronRight,
+  down: ChevronDown,
+  collapse: PanelLeftClose,
+  menu: Menu,
+  file: FileText,
+  download: Download,
+  undo: Undo2,
+  redo: Redo2,
+  check: Check,
+  template: LayoutTemplate,
+  sliders: SlidersHorizontal,
+  eye: Eye,
+  expand: Maximize2,
+  minus: Minus,
+  upload: Upload,
+  pin: MapPin,
+  mail: Mail,
+  phone: Phone,
+  web: Globe,
+  lock: LockKeyhole,
+  pencil: Pencil,
+  grid: LayoutGrid,
+  x: X,
+  next: ArrowRight,
+  up: ArrowUp,
+  lower: ArrowDown,
+  trash: Trash2,
+  copy: Copy,
+  json: FileJson,
+  print: Printer,
+  save: Save,
+  monitor: Monitor,
+  palette: Palette,
+  order: ListOrdered,
+  more: Ellipsis,
+  layers: Layers,
+  book: BookOpen,
+  edit: SquarePen,
+  refresh: RefreshCw,
+  offline: WifiOff,
+  disk: HardDrive,
+  saved: CheckCheck,
+  contact: ContactRound,
+};
+export type Icon = keyof typeof icons;
+export const kindIcon = (k: string): Icon =>
+  (({
+    Profile: "profile",
+    Experience: "work",
+    Education: "education",
+    Skills: "skills",
+    Languages: "language",
+    Projects: "folder",
+  })[k] as Icon) || "layers";
+export function i(key: Icon) {
+  return (
+    '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    icons[key]
+      .map(
+        ([tag, attr]) =>
+          "<" +
+          tag +
+          " " +
+          Object.entries(attr)
+            .map(([k, v]) => k + '="' + v + '"')
+            .join(" ") +
+          "/>",
+      )
+      .join("") +
+    "</svg>"
+  );
+}
+export const h = (s: unknown) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ]!,
+  );
+export function btn(
+  action: string,
+  icon: Icon,
+  label: string,
+  cls = "",
+  only = false,
+) {
+  return `<button type="button" class="${cls}" data-action="${h(action)}" title="${h(t(label))}" aria-label="${h(t(label))}">${i(icon)}${only ? "" : "<span>" + h(t(label)) + "</span>"}</button>`;
+}
+export function fieldIssue(key: string, value: string) {
+  if (!value) return "";
+  if ((key === "p.website" || key.endsWith(".url")) && !safeURL(value))
+    return t("Use a valid HTTP or HTTPS address.");
+  if (key === "p.email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+    return t("Check the email address.");
+  return "";
+}
+export function field(
+  label: string,
+  key: string,
+  value: string,
+  wide = false,
+  icon?: Icon,
+  area = false,
+) {
+  const error = fieldIssue(key, value);
+  return `<label class="field ${wide ? "wide" : ""}"><span>${h(t(label))}</span><span class="inputwrap">${icon ? i(icon) : ""}${area ? `<textarea data-field="${key}" maxlength="30000">${h(value)}</textarea>` : `<input data-field="${key}" aria-invalid="${Boolean(error)}" aria-describedby="hint-${key}" maxlength="500" value="${h(value)}" class="${icon ? "withicon" : ""}">`}</span><small class="field-error" id="hint-${key}" ${error ? "" : "hidden"}>${h(error)}</small></label>`;
+}
+export const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
+  document.querySelector<T>(s)!;
+export function notify(msg: string) {
+  const n = $("#toast"),
+    d = $<HTMLDialogElement>("#modal");
+  (d.open ? d : document.body).append(n);
+  n.textContent = t(msg);
+  n.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => n.classList.remove("show"), 3500);
+}
+let toastTimer = 0;
+export function modal(title: string, html: string) {
+  const d = $<HTMLDialogElement>("#modal");
+  if (d.contains($("#toast"))) document.body.append($("#toast"));
+  d.setAttribute("aria-labelledby", "dialog-title");
+  d.innerHTML = `<div class="modalhead"><h2 id="dialog-title">${h(t(title))}</h2>${btn("close", "x", "Close", "iconbtn", true)}</div>
+      <div class="modalbody">${html}</div>`;
+  if (!d.open) d.showModal();
+}
+export const close = () => {
+  const toast = $("#toast");
+  if (toast) document.body.append(toast);
+  $<HTMLDialogElement>("#modal").close();
+};

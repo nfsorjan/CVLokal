@@ -1,0 +1,69 @@
+import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+test("duplicate, undo and redo keep the original document independent", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.locator(".sidebtn[data-action=library]").click();
+  await page.getByLabel("Duplicate", { exact: true }).click();
+  await page.getByLabel("First name", { exact: true }).fill("Marta");
+  await page.getByLabel("Undo", { exact: true }).click();
+  await expect(page.getByLabel("First name", { exact: true })).toHaveValue(
+    "Alex",
+  );
+  await page.getByLabel("Redo", { exact: true }).click();
+  await expect(page.getByLabel("First name", { exact: true })).toHaveValue(
+    "Marta",
+  );
+  await page.locator(".sidebtn[data-action=library]").click();
+  await page.locator(".itemtitle").last().click();
+  await expect(page.getByLabel("First name", { exact: true })).toHaveValue(
+    "Alex",
+  );
+});
+test("concurrent changes preserve the newer stored revision", async ({
+  context,
+  page,
+}) => {
+  await page.goto("./");
+  await expect(page.locator("#status")).toContainText("Saved locally");
+  const other = await context.newPage();
+  await other.goto("./");
+  await expect(other.getByLabel("First name", { exact: true })).toHaveValue(
+    "Alex",
+  );
+  await page.getByLabel("First name", { exact: true }).fill("Marta");
+  await expect(page.locator("#status")).toContainText("Saved locally");
+  await other.getByLabel("First name", { exact: true }).fill("Elena");
+  await expect(other.locator("#status")).toContainText("Save failed");
+  await page.reload();
+  await expect(page.getByLabel("First name", { exact: true })).toHaveValue(
+    "Marta",
+  );
+  await expect(other.getByLabel("First name", { exact: true })).toHaveValue(
+    "Elena",
+  );
+});
+test("prints US Letter with long names and selectable text", async ({
+  page,
+}, info) => {
+  await page.goto("./");
+  const name = "Alexandra-Margarethe";
+  await page.getByLabel("First name", { exact: true }).fill(name);
+  await page.getByRole("button", { name: "Design", exact: true }).click();
+  await page.getByLabel("Page size").selectOption("Letter");
+  await page.getByLabel("Font size").selectOption("13");
+  await page.evaluate(() => document.fonts.ready);
+  const file = info.outputPath("letter.pdf");
+  await page.pdf({
+    path: file,
+    preferCSSPageSize: true,
+    printBackground: true,
+  });
+  execFileSync("python", [
+    "-c",
+    "import sys;from pypdf import PdfReader;p=PdfReader(sys.argv[1]).pages[0];assert abs(float(p.mediabox.width)-612)<2 and abs(float(p.mediabox.height)-792)<2;assert sys.argv[2] in p.extract_text()",
+    file,
+    name,
+  ]);
+});
