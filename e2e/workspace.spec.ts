@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./workspace-fixture";
 import { readFile, readdir } from "node:fs/promises";
 test("edits, templates, local saves, backups and offline reload under the repository path", async ({
   page,
@@ -68,8 +68,9 @@ test("creates a blank CV, manages sections and switches interface language", asy
   await page.locator(".listrow").last().getByLabel("Move up").click();
   await expect(page.locator(".listrow").nth(4)).toContainText("Projects");
   await page.getByLabel("Close", { exact: true }).click();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByLabel("Interface language").selectOption("cs");
+  await page.locator(".side-language").click();
+  await page.locator('[data-language="cs"]').click();
+  await page.locator("#setup-save").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "cs");
   await expect(page.locator("#sheetwrap")).toContainText("Meine Website");
 });

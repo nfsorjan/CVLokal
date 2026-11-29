@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./workspace-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
 test("accessible editing workspace and PDF reading order, Unicode and links", async ({
@@ -41,46 +41,6 @@ test("visual template gallery", async ({ page }) => {
   await expect(page.locator(".gallery")).toHaveScreenshot(
     "template-gallery.png",
     { maxDiffPixelRatio: 0.045 },
-  );
-});
-test("translation requires approval and preserves original fields", async ({
-  page,
-}) => {
-  let sent: Record<string, unknown> | null = null;
-  await page.route("https://translate.example/translate", async (route) => {
-    sent = route.request().postDataJSON();
-    await route.fulfill({ json: { translatedText: ["Produktdesigner"] } });
-  });
-  await page.goto("./");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("button", { name: "Language variants" }).click();
-  await page.locator('[data-send="0"]').check();
-  await page.locator("summary").filter({ hasText: "LibreTranslate" }).click();
-  await page.locator("#endpoint").fill("https://translate.example/translate");
-  page.once("dialog", (d) => d.dismiss());
-  await page.locator("#send").click();
-  expect(sent).toBeNull();
-  page.once("dialog", (d) => d.accept());
-  await page.locator("#send").click();
-  await expect(page.locator('[data-trans="0"]')).toHaveValue("Produktdesigner");
-  expect(sent).toEqual({
-    q: ["Product Designer"],
-    source: "en",
-    target: "de",
-    format: "text",
-  });
-  await page.locator("#apply").click();
-  await expect(page.locator("#sheetwrap .cvrole")).toHaveText(
-    "Produktdesigner",
-  );
-  await page.locator(".sidebtn[data-action=library]").click();
-  await page
-    .locator(".itemtitle")
-    .filter({ hasText: "Product Designer CV" })
-    .last()
-    .click();
-  await expect(page.locator("#sheetwrap .cvrole")).toHaveText(
-    "Product Designer",
   );
 });
 test("delete all removes persistent records", async ({ page }) => {

@@ -9,7 +9,7 @@ import {
   templates,
 } from "../src/domain";
 import { db, save } from "../src/storage";
-import { libreProvider } from "../src/translation";
+
 test("versioned backup preserves content and stable IDs", () => {
   const r = makeResume(true);
   expect(
@@ -56,7 +56,10 @@ test("local copies can be edited and removed independently", async () => {
   expect(await db.resumes.get(clone.id)).toEqual(clone);
   expect(await db.resumes.get(r.id)).toBeUndefined();
 });
-test("translation requires an explicitly addressed HTTPS or loopback provider", () => {
-  expect(() => libreProvider("http://example.org")).toThrow();
-  expect(() => libreProvider("http://localhost:5000/translate")).not.toThrow();
+test("legacy German backups default to Austria and preserve old relocation notes", () => {
+  const cv = makeResume();
+  cv.personal.relocation = "Vienna from October";
+  const imported = parseBackup(JSON.stringify({ ...cv, language: "de" }))[0];
+  expect(imported.language).toBe("de-AT");
+  expect(imported.personal.relocation).toBe(cv.personal.relocation);
 });

@@ -10,7 +10,7 @@ test("encrypted backups restore the original records and authenticate the passwo
 });
 test("formats month precision dates in the document language", () => {
   const r = makeResume();
-  r.language = "de";
+  r.language = "de-AT";
   expect(formatDate("2022-10", r)).toMatch(/Okt.*2022/);
   expect(formatDate("2022", r)).toBe("2022");
   r.design.dateFormat = "original";

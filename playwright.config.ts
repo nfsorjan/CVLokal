@@ -5,6 +5,7 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL: "http://127.0.0.1:4173/CVLokal/",
+    locale: "en-GB",
     viewport: { width: 1440, height: 960 },
     launchOptions: { executablePath: process.env.CV_BROWSER },
   },

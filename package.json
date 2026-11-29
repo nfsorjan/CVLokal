@@ -1,6 +1,6 @@
 {
   "name": "cv-lokal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -11,11 +11,13 @@
     "test": "vitest run tests",
     "e2e": "playwright test",
     "lint": "eslint src tests e2e",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit"
+    "format": "prettier --write . && python -m ruff format tools",
+    "format:check": "prettier --check . && python -m ruff format --check tools",
+    "typecheck": "tsc --noEmit",
+    "pree2e": "node tools/prepare-model-tests.mjs"
   },
   "dependencies": {
+    "@browsermt/bergamot-translator": "0.4.9",
     "bootstrap": "^5.3.9",
     "dexie": "^4.4.7",
     "i18next": "^26.7.2",
@@ -25,6 +27,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.61.1",
+    "@prettier/plugin-xml": "^3.4.2",
     "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "fake-indexeddb": "^6.2.9",
@@ -43,5 +46,6 @@
   },
   "engines": {
     "node": ">=22.14.0"
-  }
+  },
+  "description": "Local-first CV builder with six templates, on-device translation and offline PDF printing."
 }

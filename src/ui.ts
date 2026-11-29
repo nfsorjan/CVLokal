@@ -1,5 +1,7 @@
 import { safeURL } from "./domain";
 import {
+  Sun,
+  Moon,
   UserRound,
   AlignLeft,
   BriefcaseBusiness,
@@ -56,6 +58,8 @@ import {
 } from "lucide";
 import { t } from "./locale";
 const icons = {
+  sun: Sun,
+  moon: Moon,
   user: UserRound,
   profile: AlignLeft,
   work: BriefcaseBusiness,
@@ -153,7 +157,15 @@ export function btn(
   cls = "",
   only = false,
 ) {
-  return `<button type="button" class="${cls}" data-action="${h(action)}" title="${h(t(label))}" aria-label="${h(t(label))}">${i(icon)}${only ? "" : "<span>" + h(t(label)) + "</span>"}</button>`;
+  return /* HTML */ `<button
+    type="button"
+    class="${cls}"
+    data-action="${h(action)}"
+    title="${h(t(label))}"
+    aria-label="${h(t(label))}"
+  >
+    ${i(icon)}${only ? "" : "<span>" + h(t(label)) + "</span>"}
+  </button>`;
 }
 export function fieldIssue(key: string, value: string) {
   if (!value) return "";
@@ -172,7 +184,14 @@ export function field(
   area = false,
 ) {
   const error = fieldIssue(key, value);
-  return `<label class="field ${wide ? "wide" : ""}"><span>${h(t(label))}</span><span class="inputwrap">${icon ? i(icon) : ""}${area ? `<textarea data-field="${key}" maxlength="30000">${h(value)}</textarea>` : `<input data-field="${key}" aria-invalid="${Boolean(error)}" aria-describedby="hint-${key}" maxlength="500" value="${h(value)}" class="${icon ? "withicon" : ""}">`}</span><small class="field-error" id="hint-${key}" ${error ? "" : "hidden"}>${h(error)}</small></label>`;
+  return /* HTML */ `<label class="field ${wide ? "wide" : ""}"
+    ><span>${h(t(label))}</span
+    ><span class="inputwrap"
+      >${icon ? i(icon) : ""}${area ? /* HTML */ `<textarea data-field="${key}" maxlength="30000">${h(value)}</textarea>` : /* HTML */ `<input data-field="${key}" ${key === "p.availability" ? 'placeholder="' + h(t("For example, from September")) + '"' : key === "p.relocation" ? 'placeholder="' + h(t("For example, Vienna or Graz")) + '"' : ""} aria-invalid="${Boolean(error)}" aria-describedby="hint-${key}" maxlength="500" value="${h(value)}" class="${icon ? "withicon" : ""}" />`}</span
+    ><small class="field-error" id="hint-${key}" ${error ? "" : "hidden"}
+      >${h(error)}</small
+    ></label
+  >`;
 }
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
@@ -190,8 +209,11 @@ export function modal(title: string, html: string) {
   const d = $<HTMLDialogElement>("#modal");
   if (d.contains($("#toast"))) document.body.append($("#toast"));
   d.setAttribute("aria-labelledby", "dialog-title");
-  d.innerHTML = `<div class="modalhead"><h2 id="dialog-title">${h(t(title))}</h2>${btn("close", "x", "Close", "iconbtn", true)}</div>
-      <div class="modalbody">${html}</div>`;
+  d.innerHTML = /* HTML */ `<div class="modalhead">
+      <h2 id="dialog-title">${h(t(title))}</h2>
+      ${btn("close", "x", "Close", "iconbtn", true)}
+    </div>
+    <div class="modalbody">${html}</div>`;
   if (!d.open) d.showModal();
 }
 export const close = () => {

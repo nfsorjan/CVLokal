@@ -1,7 +1,9 @@
+import { appearanceDialog, setTheme } from "./appearance";
+import { languageOf, type Language } from "./languages";
 import { preferences } from "./preferences";
 import "./styles.scss";
 import { registerSW } from "virtual:pwa-register";
-import { initLocale, setLocale, t, uiLang } from "./locale";
+import { initLocale, t, uiLang } from "./locale";
 import {
   makeResume,
   schema,
@@ -46,6 +48,7 @@ const setStatus = (s: string) => {
 function persist() {
   r.updated = new Date().toISOString();
   records.set(r.id, r);
+  scheduleTranslations(r);
   const version = ++revision;
   if (!autosave) {
     setStatus("Temporary session");
@@ -65,11 +68,101 @@ function persist() {
       if (version === revision) setStatus("Save failed · export a backup");
     });
 }
+const pendingUpdates = new Map<string, AbortController>();
+function scheduleTranslations(source: Resume) {
+  pendingUpdates.get(source.id)?.abort();
+  const live = [...records.values()].filter(
+    (v) =>
+      v.parent === source.id &&
+      v.liveTranslation &&
+      v.language !== source.language &&
+      v.sourceUpdated !== source.updated,
+  );
+  if (!live.length) return;
+  const controller = new AbortController();
+  pendingUpdates.set(source.id, controller);
+  const timer = window.setTimeout(async () => {
+    try {
+      for (const v of live)
+        if (records.get(v.id)?.liveTranslation)
+          await generate(
+            source,
+            v.language,
+            controller.signal,
+            false,
+            () => {},
+          );
+    } catch {
+      if (!controller.signal.aborted)
+        notify("Live update paused. Open Language versions to retry.");
+    } finally {
+      if (pendingUpdates.get(source.id) === controller)
+        pendingUpdates.delete(source.id);
+    }
+  }, 1400);
+  controller.signal.addEventListener("abort", () => clearTimeout(timer), {
+    once: true,
+  });
+}
+async function generate(
+  original: Resume,
+  target: Language,
+  signal: AbortSignal,
+  download: boolean,
+  progress: (msg: string) => void,
+) {
+  if (download) pendingUpdates.get(original.id)?.abort();
+  const source = structuredClone(original);
+  const old = [...records.values()].find(
+    (x) => x.parent === source.id && x.language === target,
+  );
+  const previous = old?.updated;
+  const { generateVersion } = await import("./versions");
+  const next = await generateVersion(
+    source,
+    target,
+    old,
+    signal,
+    download,
+    progress,
+  );
+  await queue;
+  signal.throwIfAborted();
+  const valid = () =>
+    records.get(source.id)?.updated === source.updated &&
+    [...records.values()].find(
+      (x) => x.parent === source.id && x.language === target,
+    )?.updated === previous;
+  if (!valid()) throw Error("Source or translation changed.");
+  if (autosave) {
+    await db.transaction("rw", db.resumes, async () => {
+      const sourceOnDisk = await db.resumes.get(source.id);
+      const targetOnDisk = await db.resumes
+        .filter((x) => x.parent === source.id && x.language === target)
+        .first();
+      if (
+        sourceOnDisk?.updated !== source.updated ||
+        targetOnDisk?.updated !== previous ||
+        !valid()
+      )
+        throw Error("Source or translation changed.");
+      signal.throwIfAborted();
+      await db.resumes.put(next);
+    });
+    savedRevisions.set(next.id, next.updated);
+  }
+  records.set(next.id, next);
+  if (r.id === next.id) {
+    r = next;
+    draw();
+  }
+}
 function remember(key = "") {
   if (!key || key !== lastField) {
     undo.push(structuredClone(r));
     if (undo.length > 60) undo.shift();
   }
+  if (r.parent) r.liveTranslation = false;
   lastField = key;
   redo = [];
 }
@@ -83,6 +176,7 @@ function openResume(next: Resume, shouldSave = true) {
   redo = [];
   lastField = "";
   if (shouldSave) persist();
+  else scheduleTranslations(r);
   draw();
   close();
 }
@@ -261,7 +355,14 @@ async function action(key: string, arg: string) {
       break;
     case "new":
     case "example":
-      openResume(makeResume(key === "example"));
+      {
+        const next = makeResume(key === "example");
+        if (key === "new") {
+          next.language = languageOf(uiLang());
+          next.title = t("Untitled CV");
+        }
+        openResume(next);
+      }
       break;
     case "open": {
       const target = records.get(arg);
@@ -270,6 +371,9 @@ async function action(key: string, arg: string) {
     }
     case "duplicate": {
       const copy = structuredClone(records.get(arg)!);
+      delete copy.parent;
+      delete copy.sourceUpdated;
+      delete copy.liveTranslation;
       copy.id = crypto.randomUUID();
       copy.title = copy.title.slice(0, 493) + " (copy)";
       copy.created = new Date().toISOString();
@@ -291,9 +395,16 @@ async function action(key: string, arg: string) {
     case "rename":
       modal(
         "Rename",
-        `<form id="rename">
-      <label class="field">${t("Title")}<input name="title" value="${h(r.title)}" maxlength="500" required></label>
-      <button class="primary">${t("Save")}</button></form>`,
+        /* HTML */ `<form id="rename">
+          <label class="field"
+            >${t("Title")}<input
+              name="title"
+              value="${h(r.title)}"
+              maxlength="500"
+              required
+          /></label>
+          <button class="primary">${t("Save")}</button>
+        </form>`,
       );
       $("#rename").onsubmit = (e) => {
         e.preventDefault();
@@ -309,9 +420,19 @@ async function action(key: string, arg: string) {
     case "export":
       modal(
         "Export",
-        `<p>${t("Choose a format for your CV.")}</p>
-      <button class="option" data-action="print">${i("print")}<span><b>${t("Print / Save PDF")}</b><small>${t("Open the browser print dialog.")}</small></span>${i("right")}</button>
-      <button class="option" data-action="json">${i("json")}<span><b>${t("Export JSON")}</b><small>${t("Download an editable backup.")}</small></span>${i("right")}</button>`,
+        /* HTML */ `<p>${t("Choose a format for your CV.")}</p>
+          <button class="option" data-action="print">
+            ${i("print")}<span
+              ><b>${t("Print / Save PDF")}</b
+              ><small>${t("Open the browser print dialog.")}</small></span
+            >${i("right")}
+          </button>
+          <button class="option" data-action="json">
+            ${i("json")}<span
+              ><b>${t("Export JSON")}</b
+              ><small>${t("Download an editable backup.")}</small></span
+            >${i("right")}
+          </button>`,
       );
       break;
     case "print":
@@ -359,7 +480,9 @@ async function action(key: string, arg: string) {
     case "addsection":
       modal(
         "Add section",
-        `<div class="sectionchoices">${kinds.map((k) => btn("add:" + k, kindIcon(k), k, "smallbtn")).join("")}</div>`,
+        /* HTML */ `<div class="sectionchoices">
+          ${kinds.map((k) => btn("add:" + k, kindIcon(k), k, "smallbtn")).join("")}
+        </div>`,
       );
       break;
     case "add": {
@@ -428,6 +551,9 @@ async function action(key: string, arg: string) {
       document.body.classList.toggle("mobilepreview", key === "mobilepreview");
       requestAnimationFrame(scale);
       break;
+    case "appearance":
+      appearanceDialog(false, draw);
+      break;
     case "settings":
       settings(updateAvailable, r.language);
       break;
@@ -435,10 +561,17 @@ async function action(key: string, arg: string) {
       privacy(records, offline, autosave, toggleAutosave);
       break;
     case "variant": {
-      const { variantEditor } = await import("./translation");
-      variantEditor(r, openResume);
+      const { versionManager } = await import("./translation");
+      versionManager(r, records, generate);
       break;
     }
+    case "remove-packs":
+      if (confirm(t("Remove language packs") + "?")) {
+        for (const pending of pendingUpdates.values()) pending.abort();
+        await (await import("./local-engine")).removeModels();
+        await privacy(records, offline, autosave, toggleAutosave);
+      }
+      break;
     case "clearcache":
       if (confirm(t("Remove offline files") + "?")) {
         const reg = await navigator.serviceWorker.getRegistration();
@@ -479,6 +612,20 @@ async function action(key: string, arg: string) {
   }
 }
 document.addEventListener("click", (e) => {
+  const theme = (e.target as HTMLElement).closest<HTMLButtonElement>(
+    ".sidebar [data-theme-choice]",
+  );
+  if (theme) {
+    setTheme(theme.dataset.themeChoice!);
+    const group = theme.parentElement!;
+    group.style.setProperty(
+      "--position",
+      String([...group.children].indexOf(theme)),
+    );
+    for (const b of group.querySelectorAll("button"))
+      b.setAttribute("aria-pressed", String(b === theme));
+    return;
+  }
   const b = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
   if (!b) return;
   const [key, arg = ""] = b.dataset.action!.split(":");
@@ -521,16 +668,21 @@ document.addEventListener("change", async (e) => {
   const el = e.target as HTMLSelectElement,
     k = el.dataset.option;
   if (!k) return;
-  if (k === "ui") {
-    await setLocale(el.value);
-    draw();
-    settings(updateAvailable, r.language);
-  } else if (k === "doclang") {
+  if (k === "relocationMode") {
+    change(() => {
+      r.personal.relocationMode =
+        el.value as Resume["personal"]["relocationMode"];
+    });
+    const details = document.querySelector<HTMLDetailsElement>(".workprefs");
+    if (details) details.open = true;
+    document
+      .querySelector<HTMLElement>('[data-option="relocationMode"]')
+      ?.focus();
+    return;
+  }
+  if (k === "doclang") {
     change(() => (r.language = el.value as Resume["language"]));
     settings(updateAvailable, r.language);
-  } else if (k === "theme") {
-    preferences.setItem("cv-theme", el.value);
-    document.documentElement.dataset.theme = el.value;
   } else
     change(() =>
       Object.assign(r.design, {
@@ -582,6 +734,8 @@ async function start() {
   }
   records.set(r.id, r);
   draw();
+  scheduleTranslations(r);
+  if (!preferences.getItem("cv-onboarded")) appearanceDialog(true, draw);
   new ResizeObserver(scale).observe($("main"));
   document.fonts.ready.then(scale);
   updateSW = registerSW({

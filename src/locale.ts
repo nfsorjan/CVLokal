@@ -1,3 +1,4 @@
+import { languageOf } from "./languages";
 import { preferences } from "./preferences";
 import i18next from "i18next";
 const rows = `My CVs|Meine Lebensläufe|Moje životopisy
@@ -39,6 +40,7 @@ Template|Vorlage|Šablona
 Content|Inhalt|Obsah
 Section|Abschnitt|Sekce
 New CV|Neuer Lebenslauf|Nový životopis
+Untitled CV|Unbenannter Lebenslauf|Životopis bez názvu
 Example CV|Beispiel-Lebenslauf|Ukázkový životopis
 Import JSON|JSON importieren|Importovat JSON
 Export JSON|JSON exportieren|Exportovat JSON
@@ -141,10 +143,6 @@ start|Anfang|začátek
 written|Monatsname|název měsíce
 numeric|numerisch|číselný
 original|Original|původní
-Review each field before saving a separate language version.|Prüfen Sie jedes Feld, bevor Sie eine neue Sprachversion speichern.|Před uložením nové jazykové verze zkontrolujte každé pole.
-Select fields|Felder auswählen|Vybrat pole
-Choose individually|Einzeln auswählen|Vybrat jednotlivě
-All eligible fields|Alle übersetzbaren Felder|Všechna přeložitelná pole
 Review translation|Übersetzung prüfen|Zkontrolovat překlad
 Saving…|Wird gespeichert…|Ukládání…
 Import complete|Import abgeschlossen|Import dokončen
@@ -155,16 +153,47 @@ Local CV data deleted|Lokale Daten gelöscht|Místní data byla odstraněna
 Invalid file. Check its format and size.|Ungültige Datei. Prüfen Sie Format und Größe.|Neplatný soubor. Zkontrolujte formát a velikost.
 Save failed · export a backup|Speichern fehlgeschlagen · Sicherung exportieren|Uložení selhalo · exportujte zálohu
 Storage unavailable · export a backup|Speicher nicht verfügbar · Sicherung exportieren|Úložiště není dostupné · exportujte zálohu
-Translation endpoint|Übersetzungsadresse|Adresa překladové služby
-Send selected fields|Ausgewählte Felder senden|Odeslat vybraná pole
-Selected original fields will leave this device. Review the text and endpoint before sending.|Ausgewählte Originaltexte verlassen dieses Gerät. Prüfen Sie vor dem Senden den Text und die Zieladresse.|Vybrané původní texty opustí toto zařízení. Před odesláním zkontrolujte text a cílovou adresu.
-Machine translation requires human review.|Bitte prüfen Sie die maschinelle Übersetzung.|Strojový překlad je nutné zkontrolovat.
-Translation failed. Your original is preserved.|Übersetzung fehlgeschlagen. Das Original bleibt erhalten.|Překlad se nezdařil. Originál byl zachován.
-Select fields first.|Wählen Sie zuerst Felder aus.|Nejprve vyberte pole.
 Encrypted backup|Verschlüsselte Sicherung|Šifrovaná záloha
 Backup password|Sicherungspasswort|Heslo zálohy
 Use at least 12 characters. Keep this password for recovery.|Verwenden Sie mindestens 12 Zeichen. Bewahren Sie das Passwort zur Wiederherstellung auf.|Použijte alespoň 12 znaků. Heslo si uschovejte pro obnovení zálohy.
 Check the password and backup file.|Prüfen Sie Passwort und Sicherungsdatei.|Zkontrolujte heslo a soubor zálohy.
+Welcome to CVLokal|Willkommen bei CVLokal|Vítejte v CVLokal
+Workspace preferences|Arbeitsbereich einrichten|Nastavení pracovního prostoru
+Choose the language and appearance of your workspace.|Wählen Sie Sprache und Darstellung Ihres Arbeitsbereichs.|Vyberte jazyk a vzhled svého pracovního prostoru.
+German region|Deutsche Sprachvariante|Oblast němčiny
+Start editing|Bearbeitung starten|Začít upravovat
+Language versions|Sprachversionen|Jazykové verze
+Original|Original|Originál
+Manually edited|Manuell bearbeitet|Ručně upravená verze
+Update available|Aktualisierung verfügbar|K dispozici je aktualizace
+Live version|Automatisch aktualisiert|Automaticky aktualizovaná verze
+Translate this CV into|Diesen Lebenslauf übersetzen in|Přeložit životopis do
+Translations run on this device. Editing a translated CV pauses its live updates.|Die Übersetzung erfolgt auf diesem Gerät. Manuelle Änderungen pausieren die automatische Aktualisierung dieser Version.|Překlad probíhá na tomto zařízení. Ruční úprava přeloženého životopisu pozastaví jeho automatické aktualizace.
+Generate versions|Versionen erstellen|Vytvořit verze
+Language download|Sprachpakete herunterladen|Stažení jazykových balíčků
+engine up to 5.3 MB|Übersetzungsmodul bis zu 5,3 MB|překladový modul až 5,3 MB
+Ready on this device|Auf diesem Gerät bereit|Připraveno na tomto zařízení
+Download & generate|Herunterladen und erstellen|Stáhnout a vytvořit
+Language storage is unavailable.|Sprachpakete können nicht gespeichert werden.|Úložiště jazykových balíčků není dostupné.
+Replace the manually edited version with a new translation?|Die manuell bearbeitete Version durch eine neue Übersetzung ersetzen?|Nahradit ručně upravenou verzi novým překladem?
+Versions ready. Review the translations before exporting.|Versionen erstellt. Prüfen Sie die Übersetzungen vor dem Export.|Verze jsou připravené. Před exportem překlady zkontrolujte.
+Translation could not finish. Check the language download and try again.|Übersetzung fehlgeschlagen. Prüfen Sie den Sprachdownload und versuchen Sie es erneut.|Překlad se nezdařil. Zkontrolujte stažení balíčku a zkuste to znovu.
+Live update paused. Open Language versions to retry.|Aktualisierung pausiert. Öffnen Sie die Sprachversionen für einen neuen Versuch.|Aktualizace byla pozastavena. Zkuste to znovu v jazykových verzích.
+Work preferences|Berufliche Präferenzen|Pracovní preference
+Choose which availability and location details appear on your CV.|Wählen Sie, welche Angaben zu Verfügbarkeit und Arbeitsort im Lebenslauf erscheinen.|Vyberte, které údaje o nástupu a místě práce se zobrazí v životopisu.
+Available to start|Möglicher Arbeitsbeginn|Možný nástup
+Would you move for a job?|Würden Sie für eine Stelle umziehen?|Přestěhovali byste se za prací?
+Leave off my CV|Im Lebenslauf ausblenden|V životopisu neuvádět
+Open to relocation|Umzugsbereit|Ochota přestěhovat se
+Open to specific locations|Für bestimmte Standorte umzugsbereit|Přestěhování do vybraných lokalit
+Local opportunities only|Nur Stellen in der Region|Pouze místní nabídky
+Use my own wording|Eigene Formulierung|Vlastní formulace
+Cities or regions|Städte oder Regionen|Města nebo regiony
+Relocation note|Angaben zum Umzug|Poznámka ke stěhování
+Open to relocation to|Umzugsbereit für|Ochota přestěhovat se do oblasti
+For example, from September|Zum Beispiel ab September|Například od září
+For example, Vienna or Graz|Zum Beispiel Wien oder Graz|Například Vídeň nebo Štýrský Hradec
+Remove language packs|Sprachpakete entfernen|Odstranit jazykové balíčky
 Delete this photo?|Foto löschen?|Odstranit fotografii?
 `
   .split("\n")
@@ -172,12 +201,22 @@ Delete this photo?|Foto löschen?|Odstranit fotografii?
 const dict = (n: number) => Object.fromEntries(rows.map((r) => [r[0], r[n]]));
 export async function initLocale() {
   await i18next.init({
-    lng: preferences.getItem("cv-ui") || "en",
+    lng: languageOf(
+      preferences.getItem("cv-ui") || navigator.language.split("-")[0],
+    ),
     fallbackLng: "en",
     keySeparator: false,
     resources: {
       en: { translation: dict(0) },
       de: { translation: dict(1) },
+      "de-CH": {
+        translation: Object.fromEntries(
+          Object.entries(dict(1)).map(([k, v]) => [
+            k,
+            v?.replaceAll("ß", "ss"),
+          ]),
+        ),
+      },
       cs: { translation: dict(2) },
     },
     interpolation: { escapeValue: false },

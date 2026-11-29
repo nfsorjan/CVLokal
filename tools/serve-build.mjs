@@ -4,6 +4,7 @@ import path from "node:path";
 const root = path.resolve("dist");
 const mime = {
   ".html": "text/html",
+  ".wasm": "application/wasm",
   ".js": "text/javascript",
   ".css": "text/css",
   ".svg": "image/svg+xml",

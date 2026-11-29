@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./workspace-fixture";
 import { execFileSync } from "node:child_process";
 test("duplicate, undo and redo keep the original document independent", async ({
   page,

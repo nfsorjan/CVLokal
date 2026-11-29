@@ -3,3 +3,6 @@ dist/
 test-results/
 playwright-report/
 *.zip
+public/bergamot-0.4.9/
+.cache/
+.ruff_cache/

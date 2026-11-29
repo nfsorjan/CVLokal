@@ -4,3 +4,6 @@ package-lock.json
 public/licenses
 test-results
 playwright-report
+public/bergamot-0.4.9/
+.cache/
+.ruff_cache/

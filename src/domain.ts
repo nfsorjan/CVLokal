@@ -1,3 +1,4 @@
+import { locales, languageOf } from "./languages";
 import { z } from "zod";
 export const templates = [
   "Alpine",
@@ -67,6 +68,9 @@ const personal = z.object({
   website: short,
   availability: short,
   relocation: short,
+  relocationMode: z
+    .enum(["omit", "open", "places", "local", "custom"])
+    .optional(),
   photo: z
     .string()
     .max(900000)
@@ -112,8 +116,9 @@ export const schema = z.object({
   title: short,
   created: z.iso.datetime(),
   updated: z.iso.datetime(),
-  language: z.enum(["en", "de", "cs"]),
+  language: z.enum([...locales, "de"]).transform(languageOf),
   parent: id.optional(),
+  liveTranslation: z.boolean().optional(),
   sourceUpdated: z.iso.datetime().optional(),
   personal,
   sections: z.array(section).max(60),

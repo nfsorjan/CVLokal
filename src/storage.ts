@@ -1,10 +1,18 @@
 import Dexie, { type Table } from "dexie";
 import { schema, type Resume } from "./domain";
+export type ModelPack = {
+  pair: string;
+  model: ArrayBuffer;
+  lex: ArrayBuffer;
+  vocab: ArrayBuffer;
+};
 class LocalDB extends Dexie {
+  packs!: Table<ModelPack, string>;
   resumes!: Table<Resume, string>;
   constructor() {
     super("CVLokal");
     this.version(1).stores({ resumes: "id,updated" });
+    this.version(2).stores({ packs: "pair" });
   }
 }
 export const db = new LocalDB();

@@ -59,9 +59,17 @@ export function passwordDialog(
 ) {
   modal(
     "Encrypted backup",
-    `<form id="password-form">
-      <label class="field">${t("Backup password")}<input type="password" autocomplete="${create ? "new-password" : "current-password"}" required ${create ? 'minlength="12"' : ""}></label>${create ? "<p>" + t("Use at least 12 characters. Keep this password for recovery.") + "</p>" : ""}<p role="alert"></p>
-      <button class="primary">${t("Continue")}</button></form>`,
+    /* HTML */ `<form id="password-form">
+      <label class="field"
+        >${t("Backup password")}<input
+          type="password"
+          autocomplete="${create ? "new-password" : "current-password"}"
+          required
+          ${create ? 'minlength="12"' : ""} /></label
+      >${create ? "<p>" + t("Use at least 12 characters. Keep this password for recovery.") + "</p>" : ""}
+      <p role="alert"></p>
+      <button class="primary">${t("Continue")}</button>
+    </form>`,
   );
   const form = $<HTMLFormElement>("#password-form");
   form.onsubmit = async (e) => {
