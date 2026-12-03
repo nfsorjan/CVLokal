@@ -1,8 +1,49 @@
 import { test as base, expect } from "@playwright/test";
+import { sampleResume } from "../tests/sample-resume";
+
+// Editing, translation and print tests start with a real, explicitly saved CV.
 export const test = base.extend({
-  page: async ({ page }, use) => {
-    await page.addInitScript(() => localStorage.setItem("cv-onboarded", "1"));
-    await use(page);
-  },
+    page: async ({ page }, use) => {
+        await page.addInitScript(() =>
+            localStorage.setItem(
+                "cv-layout",
+                JSON.stringify({
+                    template: "Alpine",
+                    sections: [
+                        "Profile",
+                        "Experience",
+                        "Education",
+                        "Skills",
+                        "Languages",
+                    ],
+                }),
+            ),
+        );
+        await page.goto("./");
+        await expect(page.locator(".home")).toBeVisible();
+        await page.evaluate(
+            (resume) =>
+                new Promise<void>((resolve, reject) => {
+                    const request = indexedDB.open("CVLokal");
+                    request.onsuccess = () => {
+                        const database = request.result;
+                        const transaction = database.transaction(
+                            "resumes",
+                            "readwrite",
+                        );
+                        transaction.objectStore("resumes").put(resume);
+                        transaction.oncomplete = () => {
+                            database.close();
+                            resolve();
+                        };
+                        transaction.onerror = () => reject(transaction.error);
+                    };
+                    request.onerror = () => reject(request.error);
+                }),
+            sampleResume(),
+        );
+        await page.goto("about:blank");
+        await use(page);
+    },
 });
 export { expect };

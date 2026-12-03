@@ -1,31 +1,31 @@
 name: Validate
 on:
-  pull_request:
-  workflow_call:
-  workflow_dispatch:
+    pull_request:
+    workflow_call:
+    workflow_dispatch:
 permissions:
-  contents: read
+    contents: read
 jobs:
-  checks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: "22"
-          cache: npm
-      - run: npm ci
-      - run: python -m pip install -r requirements-dev.txt
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm audit --audit-level=high
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: static-site
-          path: dist/
-          if-no-files-found: error
+    checks:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+              with:
+                  node-version: "22"
+                  cache: npm
+            - run: npm ci
+            - run: python -m pip install -r requirements-dev.txt
+            - run: npm run format:check
+            - run: npm run lint
+            - run: npm run typecheck
+            - run: npm test
+            - run: npm audit --audit-level=high
+            - run: npm run build
+            - run: npx playwright install --with-deps chromium
+            - run: npm run e2e
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+              with:
+                  name: static-site
+                  path: dist/
+                  if-no-files-found: error

@@ -1,35 +1,35 @@
 name: Release static distribution
 on:
-  push:
-    tags: ["v*.*.*"]
+    push:
+        tags: ["v*.*.*"]
 permissions:
-  contents: read
+    contents: read
 jobs:
-  validate:
-    uses: ./.github/workflows/ci.yml
-  publish:
-    needs: validate
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Check release version and collect notes
-        run: |
-          node --input-type=module <<'JS'
-          import fs from "node:fs";
-          import path from "node:path";
-          const {version} = JSON.parse(fs.readFileSync("package.json", "utf8"));
-          if (process.env.GITHUB_REF_NAME !== "v" + version) throw Error("Tag and package version must match");
-          const entry = fs.readFileSync("CHANGELOG.md", "utf8").split(/^## /m).find(s => s.startsWith(version + "\n"));
-          if (!entry?.slice(version.length).trim()) throw Error("Missing changelog entry");
-          fs.writeFileSync(path.join(process.env.RUNNER_TEMP, "notes.md"), entry.slice(version.length).trim());
-          JS
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: static-site
-          path: dist
-      - run: cd dist && zip -qr ../CVLokal-static.zip .
-      - run: gh release create "$GITHUB_REF_NAME" CVLokal-static.zip --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$RUNNER_TEMP/notes.md"
-        env:
-          GH_TOKEN: ${{ github.token }}
+    validate:
+        uses: ./.github/workflows/ci.yml
+    publish:
+        needs: validate
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+            - name: Check release version and collect notes
+              run: |
+                  node --input-type=module <<'JS'
+                  import fs from "node:fs";
+                  import path from "node:path";
+                  const {version} = JSON.parse(fs.readFileSync("package.json", "utf8"));
+                  if (process.env.GITHUB_REF_NAME !== "v" + version) throw Error("Tag and package version must match");
+                  const entry = fs.readFileSync("CHANGELOG.md", "utf8").split(/^## /m).find(s => s.startsWith(version + "\n"));
+                  if (!entry?.slice(version.length).trim()) throw Error("Missing changelog entry");
+                  fs.writeFileSync(path.join(process.env.RUNNER_TEMP, "notes.md"), entry.slice(version.length).trim());
+                  JS
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+              with:
+                  name: static-site
+                  path: dist
+            - run: cd dist && zip -qr ../CVLokal-static.zip .
+            - run: gh release create "$GITHUB_REF_NAME" CVLokal-static.zip --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$RUNNER_TEMP/notes.md"
+              env:
+                  GH_TOKEN: ${{ github.token }}

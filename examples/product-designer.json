@@ -1,194 +1,194 @@
 {
-  "format": "CVLokal/1",
-  "resumes": [
-    {
-      "version": 1,
-      "id": "5483aaeb-482e-4a50-9eb1-2c80b6837526",
-      "title": "Product Designer CV",
-      "created": "2026-12-27T15:52:42.792Z",
-      "updated": "2026-12-27T15:52:42.799Z",
-      "language": "en",
-      "personal": {
-        "first": "Alex",
-        "last": "Morgan",
-        "headline": "Product Designer",
-        "email": "alex.morgan@example.com",
-        "phone": "+49 151 2345 6789",
-        "location": "Berlin, Germany",
-        "website": "alexmorgan.example",
-        "availability": "",
-        "relocation": "",
-        "photo": ""
-      },
-      "sections": [
+    "format": "CVLokal/1",
+    "resumes": [
         {
-          "id": "6e82aaee-e723-4cab-95dd-40e2a65fe488",
-          "kind": "Profile",
-          "name": "Profile",
-          "visible": true,
-          "entries": [
-            {
-              "id": "fcee2213-4a08-48db-81cb-64f4b71411fb",
-              "title": "",
-              "subtitle": "",
-              "start": "",
-              "end": "",
-              "details": "Product designer with 6 years of experience creating thoughtful digital experiences. I turn complex problems into clear, accessible products through research, collaboration, and a focus on the details.",
-              "url": "",
-              "ongoing": false
+            "version": 1,
+            "id": "5483aaeb-482e-4a50-9eb1-2c80b6837526",
+            "title": "Product Designer CV",
+            "created": "2026-12-27T15:52:42.792Z",
+            "updated": "2026-12-27T15:52:42.799Z",
+            "language": "en",
+            "personal": {
+                "first": "Alex",
+                "last": "Morgan",
+                "headline": "Product Designer",
+                "email": "alex.morgan@example.com",
+                "phone": "+49 151 2345 6789",
+                "location": "Berlin, Germany",
+                "website": "alexmorgan.example",
+                "availability": "",
+                "relocation": "",
+                "photo": ""
+            },
+            "sections": [
+                {
+                    "id": "6e82aaee-e723-4cab-95dd-40e2a65fe488",
+                    "kind": "Profile",
+                    "name": "Profile",
+                    "visible": true,
+                    "entries": [
+                        {
+                            "id": "fcee2213-4a08-48db-81cb-64f4b71411fb",
+                            "title": "",
+                            "subtitle": "",
+                            "start": "",
+                            "end": "",
+                            "details": "Product designer with 6 years of experience creating thoughtful digital experiences. I turn complex problems into clear, accessible products through research, collaboration, and a focus on the details.",
+                            "url": "",
+                            "ongoing": false
+                        }
+                    ]
+                },
+                {
+                    "id": "4280b558-9085-4017-b7b2-ba80878d54e9",
+                    "kind": "Experience",
+                    "name": "Experience",
+                    "visible": true,
+                    "entries": [
+                        {
+                            "id": "1635ea40-1dcd-49a9-becd-aaebc303636a",
+                            "title": "Senior Product Designer",
+                            "subtitle": "Forma Studio",
+                            "start": "2022",
+                            "end": "",
+                            "details": "Led end-to-end design for digital products, from early research to polished interfaces. Partnered with engineers to build a consistent design system.",
+                            "url": "",
+                            "ongoing": true
+                        },
+                        {
+                            "id": "09c4dfb4-3a84-48c2-b291-c54958721ac7",
+                            "title": "Product Designer",
+                            "subtitle": "Northline Digital",
+                            "start": "2019",
+                            "end": "2022",
+                            "details": "Designed and tested user-centered experiences across web and mobile applications.",
+                            "url": "",
+                            "ongoing": false
+                        }
+                    ]
+                },
+                {
+                    "id": "9ed0fde6-b6fa-4909-a908-2fc7c5e9cabe",
+                    "kind": "Education",
+                    "name": "Education",
+                    "visible": true,
+                    "entries": [
+                        {
+                            "id": "c58cda28-56e3-4e08-ab73-310910826b50",
+                            "title": "B.A. in Interaction Design",
+                            "subtitle": "Berlin School of Design",
+                            "start": "2015",
+                            "end": "2019",
+                            "details": "",
+                            "url": "",
+                            "ongoing": false
+                        }
+                    ]
+                },
+                {
+                    "id": "93f4b29a-8735-4dad-8fff-6be0947f0c2e",
+                    "kind": "Skills",
+                    "name": "Skills",
+                    "visible": true,
+                    "entries": [
+                        {
+                            "id": "57176c60-ade8-49c2-82a2-bd7d586d7e80",
+                            "title": "Product design",
+                            "subtitle": "",
+                            "start": "",
+                            "end": "",
+                            "details": "",
+                            "url": "",
+                            "ongoing": false
+                        },
+                        {
+                            "id": "0c3a3918-d794-4798-be39-65392a22cf88",
+                            "title": "User research",
+                            "subtitle": "",
+                            "start": "",
+                            "end": "",
+                            "details": "",
+                            "url": "",
+                            "ongoing": false
+                        },
+                        {
+                            "id": "d5fab0ef-ae0c-442d-bfbf-d960bbf720c6",
+                            "title": "Figma",
+                            "subtitle": "",
+                            "start": "",
+                            "end": "",
+                            "details": "",
+                            "url": "",
+                            "ongoing": false
+                        },
+                        {
+                            "id": "7020a384-5190-4391-b620-4d302ec20a91",
+                            "title": "Prototyping",
+                            "subtitle": "",
+                            "start": "",
+                            "end": "",
+                            "details": "",
+                            "url": "",
+                            "ongoing": false
+                        },
+                        {
+                            "id": "ffd78197-0384-478f-b417-ece4f3acaabc",
+                            "title": "Design systems",
+                            "subtitle": "",
+                            "start": "",
+                            "end": "",
+                            "details": "",
+                            "url": "",
+                            "ongoing": false
+                        }
+                    ]
+                },
+                {
+                    "id": "a45159a4-1c54-4e3b-8126-a630f2898b0a",
+                    "kind": "Languages",
+                    "name": "Languages",
+                    "visible": true,
+                    "entries": [
+                        {
+                            "id": "60386174-35ef-4302-b3d6-0ecf7440bde3",
+                            "title": "English",
+                            "subtitle": "Native",
+                            "start": "",
+                            "end": "",
+                            "details": "",
+                            "url": "",
+                            "ongoing": false
+                        },
+                        {
+                            "id": "b72f8112-aae7-4b10-b462-57ed0d75550d",
+                            "title": "German",
+                            "subtitle": "Fluent",
+                            "start": "",
+                            "end": "",
+                            "details": "",
+                            "url": "",
+                            "ongoing": false
+                        }
+                    ]
+                }
+            ],
+            "design": {
+                "template": "Alpine",
+                "accent": "#51458c",
+                "font": "Lora",
+                "size": 10,
+                "spacing": 1.45,
+                "margin": 15,
+                "page": "A4",
+                "align": "left",
+                "dates": "range",
+                "photo": true,
+                "lines": true,
+                "gap": 12,
+                "dateFormat": "written",
+                "dateAlign": "right",
+                "columns": "one"
             }
-          ]
-        },
-        {
-          "id": "4280b558-9085-4017-b7b2-ba80878d54e9",
-          "kind": "Experience",
-          "name": "Experience",
-          "visible": true,
-          "entries": [
-            {
-              "id": "1635ea40-1dcd-49a9-becd-aaebc303636a",
-              "title": "Senior Product Designer",
-              "subtitle": "Forma Studio",
-              "start": "2022",
-              "end": "",
-              "details": "Led end-to-end design for digital products, from early research to polished interfaces. Partnered with engineers to build a consistent design system.",
-              "url": "",
-              "ongoing": true
-            },
-            {
-              "id": "09c4dfb4-3a84-48c2-b291-c54958721ac7",
-              "title": "Product Designer",
-              "subtitle": "Northline Digital",
-              "start": "2019",
-              "end": "2022",
-              "details": "Designed and tested user-centered experiences across web and mobile applications.",
-              "url": "",
-              "ongoing": false
-            }
-          ]
-        },
-        {
-          "id": "9ed0fde6-b6fa-4909-a908-2fc7c5e9cabe",
-          "kind": "Education",
-          "name": "Education",
-          "visible": true,
-          "entries": [
-            {
-              "id": "c58cda28-56e3-4e08-ab73-310910826b50",
-              "title": "B.A. in Interaction Design",
-              "subtitle": "Berlin School of Design",
-              "start": "2015",
-              "end": "2019",
-              "details": "",
-              "url": "",
-              "ongoing": false
-            }
-          ]
-        },
-        {
-          "id": "93f4b29a-8735-4dad-8fff-6be0947f0c2e",
-          "kind": "Skills",
-          "name": "Skills",
-          "visible": true,
-          "entries": [
-            {
-              "id": "57176c60-ade8-49c2-82a2-bd7d586d7e80",
-              "title": "Product design",
-              "subtitle": "",
-              "start": "",
-              "end": "",
-              "details": "",
-              "url": "",
-              "ongoing": false
-            },
-            {
-              "id": "0c3a3918-d794-4798-be39-65392a22cf88",
-              "title": "User research",
-              "subtitle": "",
-              "start": "",
-              "end": "",
-              "details": "",
-              "url": "",
-              "ongoing": false
-            },
-            {
-              "id": "d5fab0ef-ae0c-442d-bfbf-d960bbf720c6",
-              "title": "Figma",
-              "subtitle": "",
-              "start": "",
-              "end": "",
-              "details": "",
-              "url": "",
-              "ongoing": false
-            },
-            {
-              "id": "7020a384-5190-4391-b620-4d302ec20a91",
-              "title": "Prototyping",
-              "subtitle": "",
-              "start": "",
-              "end": "",
-              "details": "",
-              "url": "",
-              "ongoing": false
-            },
-            {
-              "id": "ffd78197-0384-478f-b417-ece4f3acaabc",
-              "title": "Design systems",
-              "subtitle": "",
-              "start": "",
-              "end": "",
-              "details": "",
-              "url": "",
-              "ongoing": false
-            }
-          ]
-        },
-        {
-          "id": "a45159a4-1c54-4e3b-8126-a630f2898b0a",
-          "kind": "Languages",
-          "name": "Languages",
-          "visible": true,
-          "entries": [
-            {
-              "id": "60386174-35ef-4302-b3d6-0ecf7440bde3",
-              "title": "English",
-              "subtitle": "Native",
-              "start": "",
-              "end": "",
-              "details": "",
-              "url": "",
-              "ongoing": false
-            },
-            {
-              "id": "b72f8112-aae7-4b10-b462-57ed0d75550d",
-              "title": "German",
-              "subtitle": "Fluent",
-              "start": "",
-              "end": "",
-              "details": "",
-              "url": "",
-              "ongoing": false
-            }
-          ]
         }
-      ],
-      "design": {
-        "template": "Alpine",
-        "accent": "#51458c",
-        "font": "Lora",
-        "size": 10,
-        "spacing": 1.45,
-        "margin": 15,
-        "page": "A4",
-        "align": "left",
-        "dates": "range",
-        "photo": true,
-        "lines": true,
-        "gap": 12,
-        "dateFormat": "written",
-        "dateAlign": "right",
-        "columns": "one"
-      }
-    }
-  ]
+    ]
 }

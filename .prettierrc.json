@@ -1,12 +1,16 @@
 {
-  "plugins": ["@prettier/plugin-xml"],
-  "overrides": [
-    {
-      "files": "*.svg",
-      "options": {
-        "parser": "xml",
-        "xmlWhitespaceSensitivity": "ignore"
-      }
-    }
-  ]
+    "useTabs": false,
+    "tabWidth": 4,
+    "printWidth": 88,
+    "htmlWhitespaceSensitivity": "ignore",
+    "plugins": ["@prettier/plugin-xml"],
+    "overrides": [
+        {
+            "files": "*.svg",
+            "options": {
+                "parser": "xml",
+                "xmlWhitespaceSensitivity": "ignore"
+            }
+        }
+    ]
 }

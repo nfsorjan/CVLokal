@@ -1,31 +1,51 @@
-import { test, expect } from "@playwright/test";
-test("first visit sets Austrian German and theme, then switches to Swiss German and Czech", async ({
-  page,
+import { expect, test } from "@playwright/test";
+
+test("first CV is configured, stays unsaved through reload, and joins the home library on first edit", async ({
+    page,
 }) => {
-  await page.goto("./");
-  await expect(page.locator("#setup-save")).toBeVisible();
-  await page.getByRole("button", { name: "Deutsch", exact: true }).click();
-  await expect(page.locator("#region")).toHaveValue("de-AT");
-  await page.locator("dialog [data-theme-choice=Dark]").click();
-  await page.locator("#setup-save").click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "de-AT");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "Dark");
-  await page.reload();
-  await expect(page.locator("dialog")).not.toBeVisible();
-  await page.locator(".side-language").click();
-  await page.locator("#region").selectOption("de-CH");
-  await page.locator("#setup-save").click();
-  await expect(page.locator(".side-language")).toContainText("Schweiz");
-  await page.locator(".side-language").click();
-  await page.locator("dialog [data-language=cs]").click();
-  await page.locator("#setup-save").click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "cs");
-  await page.locator(".sidebtn[data-action=library]").click();
-  await page.locator("[data-action=new]").click();
-  await expect(page.locator("#sheetwrap article")).toHaveAttribute(
-    "lang",
-    "cs",
-  );
-  await page.locator(".sidebar [data-theme-choice=Light]").click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "Light");
+    await page.goto("./");
+    await page.getByRole("button", { name: "Deutsch", exact: true }).click();
+    await expect(page.locator("#region")).toHaveValue("de-AT");
+    await page.locator("dialog [data-theme-choice=Dark]").click();
+    await page.locator("#setup-save").click();
+    await expect(page.locator("[data-template=Alpine]")).toContainText("Linz");
+    await page.locator("[data-template=Engineer]").click();
+    await page.locator("#setup-next").click();
+    await page.locator('input[value="Education"]').uncheck();
+    await page.locator("#setup-next").click();
+    await expect(page.locator("#sheetwrap article")).toHaveClass(/engineer/);
+    await expect(page.locator('[data-field="p.first"]')).toHaveValue("");
+    await page.reload();
+    await expect(page.locator("dialog")).not.toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "Dark");
+    await expect(page.locator(".sectionlink")).not.toContainText(["Ausbildung"]);
+    await page.locator(".sidebtn[data-action=library]").click();
+    await expect(page.locator(".cv-card")).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator(".home-empty")).toBeVisible();
+    await page.locator("[data-action=draft]").click();
+    await page.locator(".sectionlink").filter({ hasText: "Kurzprofil" }).click();
+    const heading = page.locator('[data-field="s.name"]');
+    await expect(heading).toHaveValue("");
+    await expect(heading).toHaveAttribute("placeholder", "Kurzprofil");
+    await heading.fill("Über mich");
+    await expect(page.locator("#status")).toContainText("Lokal gespeichert");
+    await heading.fill("");
+    await expect(page.locator(".section-top h2")).toHaveText("Kurzprofil");
+    await page.locator("[data-action=settings]").click();
+    await page.locator("#region").selectOption("de-CH");
+    await expect(page.locator("html")).toHaveAttribute("lang", "de-CH");
+    await page.locator("dialog [data-language=cs]").click();
+    await page.locator("[data-option=doclang]").selectOption("cs");
+    await page.locator("dialog [data-action=close]").click();
+    await expect(heading).toHaveAttribute("placeholder", "Profesní profil");
+    await page.locator(".sidebtn[data-action=library]").click();
+    await expect(page.locator(".cv-card")).toHaveCount(1);
+    await expect(page.locator(".author-credit")).toHaveAttribute(
+        "href",
+        "https://github.com/nfsorjan",
+    );
+    await page.locator(".card-open").click();
+    await page.locator("[data-action=design]").first().click();
+    await expect(page.locator(".sample").first()).toContainText("Jan Novák");
 });
