@@ -1,39 +1,41 @@
 import type { Resume } from "./domain";
 import { parseBackup } from "./domain";
-import { modal, queryElement, close } from "./ui";
+import { modal, requireElement, close } from "./ui";
 import { t } from "./locale";
 
-const encoder = new TextEncoder(),
-    magic = encoder.encode("CVLOKAL1");
+const encoder = new TextEncoder();
+const magic = encoder.encode("CVLOKAL1");
 async function derive(password: string, salt: Uint8Array<ArrayBuffer>) {
     const input = await crypto.subtle.importKey(
         "raw",
         encoder.encode(password),
         "PBKDF2",
         false,
-        ["deriveKey"],
+        ["deriveKey"]
     );
     return crypto.subtle.deriveKey(
         { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
         input,
         { name: "AES-GCM", length: 256 },
         false,
-        ["encrypt", "decrypt"],
+        ["encrypt", "decrypt"]
     );
 }
 
 export async function seal(records: Resume[], password: string) {
     const data = encoder.encode(
-        JSON.stringify({ format: "CVLokal/1", resumes: records }),
+        JSON.stringify({ format: "CVLokal/1", resumes: records })
     );
-    if (data.length > 12e6) throw Error("Backup exceeds 12 MB");
-    const salt = crypto.getRandomValues(new Uint8Array(16)),
-        iv = crypto.getRandomValues(new Uint8Array(12));
+    if (data.length > 12e6) {
+        throw Error("Backup exceeds 12 MB");
+    }
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
     const key = await derive(password, salt);
     const encrypted = await crypto.subtle.encrypt(
         { name: "AES-GCM", iv, additionalData: magic },
         key,
-        data,
+        data
     );
     return new Blob([magic, salt, iv, encrypted], {
         type: "application/octet-stream",
@@ -46,41 +48,43 @@ export async function unseal(data: ArrayBuffer, password: string) {
         bytes.length < 52 ||
         bytes.length > 12e6 + 52 ||
         !magic.every((b, n) => bytes[n] === b)
-    )
+    ) {
         throw Error("Invalid encrypted backup");
+    }
     const key = await derive(password, bytes.slice(8, 24));
     const raw = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: bytes.slice(24, 36), additionalData: magic },
         key,
-        bytes.slice(36),
+        bytes.slice(36)
     );
     return parseBackup(new TextDecoder().decode(raw));
 }
 
 export function passwordDialog(
     create: boolean,
-    run: (password: string) => Promise<void>,
+    run: (password: string) => Promise<void>
 ) {
-    modal(
-        "Encrypted backup",
-        /* HTML */ `
-            <form id="password-form">
-                <label class="field">
-                    ${t("Backup password")}
-                    <input
-                        type="password"
-                        autocomplete="${create ? "new-password" : "current-password"}"
-                        required
-                        ${create ? 'minlength="12"' : ""}
-                    />
-                </label>
-                ${create ? "<p>" + t("Use at least 12 characters. Keep this password for recovery.") + "</p>" : ""}
-                <p role="alert"></p>
-                <button class="primary">${t("Continue")}</button>
-            </form>
-        `,
-    );
-    const form = queryElement<HTMLFormElement>("#password-form");
+    const passwordHint = create
+        ? `<p>${t("Use at least 12 characters. Keep this password for recovery.")}</p>`
+        : "";
+    const dialogMarkup = /* HTML */ `
+        <form id="password-form">
+            <label class="field">
+                ${t("Backup password")}
+                <input
+                    type="password"
+                    autocomplete="${create ? "new-password" : "current-password"}"
+                    required
+                    ${create ? 'minlength="12"' : ""}
+                />
+            </label>
+            ${passwordHint}
+            <p role="alert"></p>
+            <button class="primary">${t("Continue")}</button>
+        </form>
+    `;
+    modal("Encrypted backup", dialogMarkup);
+    const form = requireElement<HTMLFormElement>("#password-form");
     form.onsubmit = async (e) => {
         e.preventDefault();
         const button = form.querySelector("button")!;
@@ -91,7 +95,7 @@ export function passwordDialog(
             close();
         } catch {
             form.querySelector("[role=alert]")!.textContent = t(
-                "Check the password and backup file.",
+                "Check the password and backup file."
             );
         } finally {
             button.disabled = false;

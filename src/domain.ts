@@ -24,11 +24,13 @@ export const kinds = [
     "Open-source projects",
     "Custom section",
 ] as const;
-const short = z.string().max(500),
-    long = z.string().max(30000),
-    id = z.uuid();
+const short = z.string().max(500);
+const long = z.string().max(30000);
+const id = z.uuid();
 export function safeURL(value: string) {
-    if (!value) return "";
+    if (!value) {
+        return "";
+    }
     try {
         const url = new URL(value.includes(":") ? value : "https://" + value);
         return ["https:", "http:"].includes(url.protocol) &&
@@ -53,6 +55,7 @@ const entry = z.object({
     details: long,
     url: short,
 });
+
 const section = z.object({
     id,
     kind: z.enum(kinds),
@@ -60,6 +63,7 @@ const section = z.object({
     visible: z.boolean(),
     entries: z.array(entry).max(200),
 });
+
 const personal = z.object({
     first: short,
     last: short,
@@ -76,6 +80,7 @@ const personal = z.object({
         .max(900000)
         .regex(/^(?:data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)?$/),
 });
+
 export const defaults = {
     template: "Alpine",
     accent: "#51458c",
@@ -110,6 +115,7 @@ const design = z.object({
     dateAlign: z.enum(["left", "right"]).default("right"),
     columns: z.enum(["one", "two"]).default("one"),
 });
+
 export const schema = z.object({
     version: z.literal(1),
     id,
@@ -124,6 +130,7 @@ export const schema = z.object({
     sections: z.array(section).max(60),
     design,
 });
+
 export type Resume = z.infer<typeof schema>;
 export type Section = Resume["sections"][number];
 export type Entry = Section["entries"][number];
@@ -132,7 +139,7 @@ export function newEntry(
     subtitle = "",
     start = "",
     end = "",
-    details = "",
+    details = ""
 ): Entry {
     return {
         id: crypto.randomUUID(),
@@ -172,7 +179,7 @@ export function makeResume(): Resume {
             photo: "",
         },
         sections: ["Profile", "Experience", "Education", "Skills", "Languages"].map(
-            (k) => newSection(k as Section["kind"]),
+            (k) => newSection(k as Section["kind"])
         ),
         design: { ...defaults },
     };
@@ -181,12 +188,15 @@ export function makeResume(): Resume {
 
 export function move<T>(items: T[], index: number, delta: number) {
     const target = index + delta;
-    if (index >= 0 && target >= 0 && target < items.length)
+    if (index >= 0 && target >= 0 && target < items.length) {
         items.splice(target, 0, items.splice(index, 1)[0]);
+    }
 }
 
 export function parseBackup(raw: string): Resume[] {
-    if (new Blob([raw]).size > 12e6) throw Error("File exceeds 12 MB");
+    if (new Blob([raw]).size > 12e6) {
+        throw Error("File exceeds 12 MB");
+    }
     const data = JSON.parse(raw);
     const list =
         Array.isArray(data.resumes) && data.format === "CVLokal/1"
@@ -204,24 +214,27 @@ export function parseBackup(raw: string): Resume[] {
                           version: 1,
                           design: { ...defaults, ...(resume.design as object) },
                       }
-                    : resume,
-            ),
+                    : resume
+            )
         );
     for (const record of imported) {
         const urls = [
             record.personal.website,
             ...record.sections.flatMap((s) => s.entries.map((e) => e.url)),
         ];
-        if (urls.some((url) => url && !safeURL(url)))
+        if (urls.some((url) => url && !safeURL(url))) {
             throw Error("Use valid HTTP or HTTPS links.");
+        }
         const ids = record.sections.flatMap((s) => [
             s.id,
             ...s.entries.map((e) => e.id),
         ]);
-        if (new Set(ids).size !== ids.length)
+        if (new Set(ids).size !== ids.length) {
             throw Error("Duplicate section or entry identifier.");
+        }
     }
-    if (new Set(imported.map((resume) => resume.id)).size !== imported.length)
+    if (new Set(imported.map((resume) => resume.id)).size !== imported.length) {
         throw Error("Duplicate CV identifier.");
+    }
     return imported;
 }

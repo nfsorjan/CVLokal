@@ -5,7 +5,7 @@ export function select(
     label: string,
     key: string,
     values: readonly (string | number)[],
-    current: string | number,
+    current: string | number
 ) {
     return /* HTML */ `
         <label class="field">
@@ -20,7 +20,7 @@ export function select(
                             >
                                 ${escapeHTML(t(String(v)))}
                             </option>
-                        `,
+                        `
                     )
                     .join("")}
             </select>

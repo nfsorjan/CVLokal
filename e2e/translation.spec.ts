@@ -1,4 +1,4 @@
-import { test, expect } from "./workspace-fixture";
+import { test, expect, readSavedCVs } from "./workspace-fixture";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import registry from "../src/model-registry.json" with { type: "json" };
@@ -16,7 +16,7 @@ async function serveTestPacks(page: import("@playwright/test").Page) {
                     await route.fulfill({
                         contentType: "application/octet-stream",
                         body: await readFile(
-                            path.join(directory, pair + "-" + key + ".bin"),
+                            path.join(directory, pair + "-" + key + ".bin")
                         ),
                     });
                     return;
@@ -27,6 +27,7 @@ async function serveTestPacks(page: import("@playwright/test").Page) {
     });
     return requests;
 }
+
 test("real language packs generate, sync and protect edited CVs offline", async ({
     page,
     context,
@@ -57,25 +58,12 @@ test("real language packs generate, sync and protect edited CVs offline", async 
     await page.getByLabel("First name", { exact: true }).fill("Marta");
     await expect
         .poll(
-            async () =>
-                page.evaluate(async () => {
-                    const d = await new Promise<IDBDatabase>((resolve) => {
-                        const q = indexedDB.open("CVLokal");
-                        q.onsuccess = () => resolve(q.result);
-                    });
-                    const rows = await new Promise<
-                        { language: string; personal: { first: string } }[]
-                    >((resolve) => {
-                        const q = d
-                            .transaction("resumes")
-                            .objectStore("resumes")
-                            .getAll();
-                        q.onsuccess = () => resolve(q.result);
-                    });
-                    d.close();
-                    return rows.filter((r) => r.personal.first === "Marta").length;
-                }),
-            { timeout: 60000 },
+            async () => {
+                const records = await page.evaluate(readSavedCVs);
+                return records.filter((record) => record.personal.first === "Marta")
+                    .length;
+            },
+            { timeout: 60000 }
         )
         .toBe(3);
     await versions.click();
@@ -85,7 +73,7 @@ test("real language packs generate, sync and protect edited CVs offline", async 
         .fill("Moje vlastní znění");
     await versions.click();
     await expect(
-        page.locator("dialog .itemtitle").filter({ hasText: "Čeština" }),
+        page.locator("dialog .itemtitle").filter({ hasText: "Čeština" })
     ).toContainText("Manually edited");
     await page.locator("dialog .itemtitle").filter({ hasText: "Original" }).click();
     await page
@@ -94,9 +82,10 @@ test("real language packs generate, sync and protect edited CVs offline", async 
     await versions.click();
     await page.locator("dialog .itemtitle").filter({ hasText: "Čeština" }).click();
     await expect(page.getByLabel("Professional title", { exact: true })).toHaveValue(
-        "Moje vlastní znění",
+        "Moje vlastní znění"
     );
 });
+
 test("relocation choices control the printed text", async ({ page }) => {
     await page.goto("./#editor");
     await page.locator(".workprefs summary").click();
@@ -104,7 +93,7 @@ test("relocation choices control the printed text", async ({ page }) => {
     await menu.selectOption("places");
     await page.getByLabel("Cities or regions").fill("Vienna or Graz");
     await expect(page.locator("#sheetwrap")).toContainText(
-        "Open to relocation to Vienna or Graz",
+        "Open to relocation to Vienna or Graz"
     );
     await menu.selectOption("omit");
     await expect(page.locator("#sheetwrap")).not.toContainText("Vienna or Graz");
@@ -130,15 +119,15 @@ for (const [source, target, headline] of [
             await page.locator("#generate").click();
             await expect(page.locator("#translation-status")).toContainText(
                 "Versions ready",
-                { timeout: 30000 },
+                { timeout: 30000 }
             );
             await page.locator("dialog .itemtitle").last().click();
             await expect(page.locator("#sheetwrap article")).toHaveAttribute(
                 "lang",
-                target,
+                target
             );
             await expect(page.locator("#sheetwrap .cvrole")).not.toHaveText(headline);
             await expect(page.locator("#sheetwrap .cvrole")).not.toBeEmpty();
-        },
+        }
     );
 }

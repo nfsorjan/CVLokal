@@ -23,7 +23,7 @@ export function templateSample(language: Language) {
                   location: czech ? "Praha, Česko" : "Prague, Czechia",
                   headline: czech ? "Produktový designér" : "Product designer",
                   email: "jan@example.org",
-              },
+              }
     );
     const [profile, experience, education, skills, languages] = resume.sections;
     const wording = (english: string, deutsch: string, cesky: string) =>
@@ -37,8 +37,8 @@ export function templateSample(language: Language) {
             wording(
                 "I design accessible digital services for public institutions.",
                 "Ich gestalte barrierefreie digitale Angebote für öffentliche Einrichtungen.",
-                "Navrhuji přístupné digitální služby pro veřejné instituce.",
-            ),
+                "Navrhuji přístupné digitální služby pro veřejné instituce."
+            )
         ),
     ];
     experience.entries = [
@@ -50,8 +50,8 @@ export function templateSample(language: Language) {
             wording(
                 "User research and interface design.",
                 "Nutzerforschung und Interfacegestaltung.",
-                "Uživatelský výzkum a návrh rozhraní.",
-            ),
+                "Uživatelský výzkum a návrh rozhraní."
+            )
         ),
     ];
     experience.entries[0].ongoing = true;
@@ -60,7 +60,7 @@ export function templateSample(language: Language) {
             wording("Interaction design", "Interaktionsdesign", "Interakční design"),
             german ? "Linz" : "Praha",
             "2016",
-            "2020",
+            "2020"
         ),
     ];
     skills.entries = [

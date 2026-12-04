@@ -1,6 +1,7 @@
-import { test, expect } from "./workspace-fixture";
+import { test, expect, readSavedCVs } from "./workspace-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
+
 test("accessible editing workspace and PDF reading order, Unicode and links", async ({
     page,
 }, info) => {
@@ -14,7 +15,7 @@ test("accessible editing workspace and PDF reading order, Unicode and links", as
         audit.violations.map((v) => ({
             id: v.id,
             targets: v.nodes.map((n) => n.target),
-        })),
+        }))
     ).toEqual([]);
     await page.locator(".sectionlink").filter({ hasText: "Profile" }).click();
     await page
@@ -23,7 +24,7 @@ test("accessible editing workspace and PDF reading order, Unicode and links", as
             (
                 "Žluťoučký kůň. A longer paragraph in a fictional profile. ".repeat(7) +
                 "\n"
-            ).repeat(45),
+            ).repeat(45)
         );
     await page.evaluate(() => document.fonts.ready);
     const file = info.outputPath("a4.pdf");
@@ -34,6 +35,7 @@ test("accessible editing workspace and PDF reading order, Unicode and links", as
     });
     execFileSync("python", ["tools/check-pdf.py", file]);
 });
+
 test("visual template gallery", async ({ page }) => {
     await page.goto("./#editor");
     await page.getByRole("button", { name: "Design", exact: true }).click();
@@ -42,27 +44,15 @@ test("visual template gallery", async ({ page }) => {
         maxDiffPixelRatio: 0.045,
     });
 });
+
 test("delete all removes persistent records", async ({ page }) => {
     await page.goto("./#editor");
     await page.getByRole("button", { name: "Privacy & storage" }).click();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete all CVs" }).click();
-    expect(
-        await page.evaluate(
-            () =>
-                new Promise<number>((resolve) => {
-                    const open = indexedDB.open("CVLokal");
-                    open.onsuccess = () => {
-                        const count = open.result
-                            .transaction("resumes")
-                            .objectStore("resumes")
-                            .count();
-                        count.onsuccess = () => {
-                            resolve(count.result);
-                            open.result.close();
-                        };
-                    };
-                }),
-        ),
-    ).toBe(0);
+    await expect(page.locator(".home-empty")).toBeVisible();
+    await page.reload();
+    await expect(page.locator(".home-empty")).toBeVisible();
+    const records = await page.evaluate(readSavedCVs);
+    expect(records).toHaveLength(0);
 });

@@ -1,5 +1,6 @@
 import { test, expect } from "./workspace-fixture";
 import { execFileSync } from "node:child_process";
+
 test("duplicate, undo and redo keep the original document independent", async ({
     page,
 }) => {
@@ -15,6 +16,7 @@ test("duplicate, undo and redo keep the original document independent", async ({
     await page.locator(".itemtitle").last().click();
     await expect(page.getByLabel("First name", { exact: true })).toHaveValue("Alex");
 });
+
 test("concurrent changes preserve the newer stored revision", async ({
     context,
     page,
@@ -32,6 +34,7 @@ test("concurrent changes preserve the newer stored revision", async ({
     await expect(page.getByLabel("First name", { exact: true })).toHaveValue("Marta");
     await expect(other.getByLabel("First name", { exact: true })).toHaveValue("Elena");
 });
+
 test("prints US Letter with long names and selectable text", async ({ page }, info) => {
     await page.goto("./#editor");
     const name = "Alexandra-Margarethe";
@@ -46,10 +49,5 @@ test("prints US Letter with long names and selectable text", async ({ page }, in
         preferCSSPageSize: true,
         printBackground: true,
     });
-    execFileSync("python", [
-        "-c",
-        "import sys;from pypdf import PdfReader;p=PdfReader(sys.argv[1]).pages[0];assert abs(float(p.mediabox.width)-612)<2 and abs(float(p.mediabox.height)-792)<2;assert sys.argv[2] in p.extract_text()",
-        file,
-        name,
-    ]);
+    execFileSync("python", ["tools/check-pdf.py", file, "--letter-name", name]);
 });

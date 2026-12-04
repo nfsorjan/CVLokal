@@ -11,49 +11,65 @@ const runtimeFiles = [
 ];
 const root = () => new URL(runtime + "/", document.baseURI);
 export function route(from: Language, to: Language): Pair[] {
-    const a = from.slice(0, 2),
-        b = to.slice(0, 2);
-    if (a === b) return [];
+    const a = from.slice(0, 2);
+    const b = to.slice(0, 2);
+    if (a === b) {
+        return [];
+    }
     return a === "en" || b === "en"
         ? [(a + b) as Pair]
         : [(a + "en") as Pair, ("en" + b) as Pair];
 }
+
 export async function estimate(pairs: Pair[]) {
     const keys = await db.packs.toCollection().primaryKeys();
     const missing = [...new Set(pairs)].filter((p) => !keys.includes(p));
     return missing.reduce(
         (sum, p) => sum + Object.values(registry[p]).reduce((n, f) => n + f.bytes, 0),
-        0,
+        0
     );
 }
+
 export async function removeModels() {
     await db.packs.clear();
     if (await caches.has(runtime)) {
         const cache = await caches.open(runtime);
-        for (const name of runtimeFiles) await cache.delete(new URL(name, root()));
-        if (!(await cache.keys()).length) await caches.delete(runtime);
+        for (const name of runtimeFiles) {
+            await cache.delete(new URL(name, root()));
+        }
+        if (!(await cache.keys()).length) {
+            await caches.delete(runtime);
+        }
     }
 }
+
 async function prepareRuntime(signal: AbortSignal) {
     const cache = await caches.open(runtime);
     for (const name of runtimeFiles) {
         const url = new URL(name, root());
         if (!(await cache.match(url))) {
             const response = await fetch(url, { signal, credentials: "omit" });
-            if (!response.ok) throw Error("Engine unavailable");
+            if (!response.ok) {
+                throw Error("Engine unavailable");
+            }
             await cache.put(url, response);
         }
     }
 }
+
 async function loadPack(
     pair: Pair,
     signal: AbortSignal,
     allowDownload: boolean,
-    progress: (msg: string) => void,
+    progress: (msg: string) => void
 ) {
     const existing = await db.packs.get(pair);
-    if (existing) return existing;
-    if (!allowDownload) throw Error("Language pack required");
+    if (existing) {
+        return existing;
+    }
+    if (!allowDownload) {
+        throw Error("Language pack required");
+    }
     const files = registry[pair];
     const pack: ModelPack = {
         pair,
@@ -69,7 +85,7 @@ async function loadPack(
                 key +
                 " · " +
                 (file.bytes / 1e6).toFixed(1) +
-                " MB",
+                " MB"
         );
         const res = await fetch(file.url, {
             signal,
@@ -77,39 +93,46 @@ async function loadPack(
             referrerPolicy: "no-referrer",
             redirect: "error",
         });
-        if (!res.ok) throw Error("Language pack unavailable");
+        if (!res.ok) {
+            throw Error("Language pack unavailable");
+        }
         const bytes = await res.arrayBuffer();
         const digest = await crypto.subtle.digest("SHA-256", bytes);
         if (
             bytes.byteLength !== file.bytes ||
             Array.from(new Uint8Array(digest), (n) =>
-                n.toString(16).padStart(2, "0"),
+                n.toString(16).padStart(2, "0")
             ).join("") !== file.sha256
-        )
+        ) {
             throw Error("Invalid language pack");
+        }
         pack[key] = bytes;
     }
     signal.throwIfAborted();
     await db.packs.put(pack);
     return pack;
 }
+
 export async function translateLocally(
     text: string[],
     from: Language,
     to: Language,
     signal: AbortSignal,
     allowDownload: boolean,
-    progress: (msg: string) => void,
+    progress: (msg: string) => void
 ) {
     const pairs = route(from, to);
     const regional = (s: string) =>
         to === "de-CH" ? s.replaceAll("ß", "ss").replaceAll("ẞ", "SS") : s;
-    if (!pairs.length) return text.map(regional);
+    if (!pairs.length) {
+        return text.map(regional);
+    }
     signal.throwIfAborted();
     await prepareRuntime(signal);
     const packs: ModelPack[] = [];
-    for (const pair of pairs)
+    for (const pair of pairs) {
         packs.push(await loadPack(pair, signal, allowDownload, progress));
+    }
     signal.throwIfAborted();
     const worker = new Worker(new URL("translator-worker.js", root()));
     let serial = 0;
@@ -135,10 +158,15 @@ export async function translateLocally(
             signal.addEventListener("abort", abort, { once: true });
             worker.onerror = fail;
             worker.onmessage = (e) => {
-                if (e.data.id !== id) return;
+                if (e.data.id !== id) {
+                    return;
+                }
                 cleanup();
-                if (e.data.error) reject(Error("Translation failed"));
-                else resolve(e.data.result);
+                if (e.data.error) {
+                    reject(Error("Translation failed"));
+                } else {
+                    resolve(e.data.result);
+                }
             };
             worker.postMessage({ id, name, args });
         });
@@ -146,12 +174,13 @@ export async function translateLocally(
     try {
         await call("initialize", { cacheSize: 0 });
         const models = pairs.map((p) => ({ from: p.slice(0, 2), to: p.slice(2) }));
-        for (const [n, p] of packs.entries())
+        for (const [n, p] of packs.entries()) {
             await call("loadTranslationModel", models[n], {
                 model: p.model,
                 shortlist: p.lex,
                 vocabs: [p.vocab],
             });
+        }
         const result: string[] = [];
         for (let n = 0; n < text.length; n += 6) {
             progress(Math.min(n + 6, text.length) + " / " + text.length);
@@ -167,10 +196,11 @@ export async function translateLocally(
             if (
                 output.length !== batch.length ||
                 output.some(
-                    (x) => typeof x.target.text !== "string" || !x.target.text.trim(),
+                    (x) => typeof x.target.text !== "string" || !x.target.text.trim()
                 )
-            )
+            ) {
                 throw Error("Incomplete translation");
+            }
             result.push(...output.map((x) => regional(x.target.text)));
         }
         return result;

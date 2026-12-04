@@ -19,7 +19,7 @@ http.createServer(async (req, res) => {
         if (!pathname.startsWith("/CVLokal/")) throw Error();
         const file = path.resolve(
             root,
-            decodeURIComponent(pathname.slice(9)) || "index.html",
+            decodeURIComponent(pathname.slice(9)) || "index.html"
         );
         if (!file.startsWith(root + path.sep)) throw Error();
         const body = await readFile(file);

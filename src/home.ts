@@ -23,7 +23,7 @@ export function authorCredit() {
 function documentCard(resume: Resume) {
     const { id, title, language, personal, design, updated } = resume;
     const date = new Intl.DateTimeFormat(uiLang(), { dateStyle: "medium" }).format(
-        new Date(updated),
+        new Date(updated)
     );
     const owner = [personal.first, personal.last].filter(Boolean).join(" ");
     return /* HTML */ `
@@ -47,7 +47,7 @@ function documentCard(resume: Resume) {
 
 export function home(records: ReadonlyMap<string, Resume>, hasDraft: boolean) {
     const documents = [...records.values()].sort((first, second) =>
-        second.updated.localeCompare(first.updated),
+        second.updated.localeCompare(first.updated)
     );
     const empty = /* HTML */ `
         <div class="home-empty">

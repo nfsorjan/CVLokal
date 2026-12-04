@@ -8,6 +8,17 @@ import { iconMarkup, actionButton, escapeHTML, kindIcon } from "./ui";
 import { t } from "./locale";
 
 export function shell(resume: Resume, selected: string, design: boolean) {
+    const homeLink = /* HTML */ `
+        <a
+            class="brand-home"
+            data-action="library"
+            href="#home"
+            aria-label="${t("My CVs")}"
+        >
+            <img src="${import.meta.env.BASE_URL}logo.svg" alt="" />
+            <b class="brand-wordmark">CVLokal</b>
+        </a>
+    `;
     const sectionCounter = design
         ? t("Template")
         : t("Section") +
@@ -20,7 +31,7 @@ export function shell(resume: Resume, selected: string, design: boolean) {
     const sectionLink = (
         key: string,
         icon: Parameters<typeof iconMarkup>[0],
-        label: string,
+        label: string
     ) => /* HTML */ `
         <button
             data-action="section:${key}"
@@ -35,11 +46,7 @@ export function shell(resume: Resume, selected: string, design: boolean) {
     return /* HTML */ `
         <aside class="sidebar">
             <div class="brand">
-                <img src="${import.meta.env.BASE_URL}logo.svg" alt="" />
-                <b>
-                    CV
-                    <span>Lokal</span>
-                </b>
+                ${homeLink}
                 ${actionButton("collapse", "collapse", "Collapse navigation", "iconbtn", true)}
             </div>
             <div class="sidebody">
@@ -80,6 +87,7 @@ export function shell(resume: Resume, selected: string, design: boolean) {
             <header class="topbar">
                 <div class="crumb">
                     ${actionButton("collapse", "menu", "Navigation", "iconbtn navtoggle", true)}
+                    ${homeLink}
                     ${actionButton("library", "folder", "My CVs", "crumbbtn")}${iconMarkup("right")}
                     <b>${t("CV editor")}</b>
                 </div>

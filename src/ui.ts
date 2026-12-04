@@ -1,3 +1,4 @@
+import { refreshTabTitle } from "./page-title";
 import { safeURL } from "./domain";
 import {
     Sun,
@@ -115,6 +116,7 @@ const icons = {
     saved: CheckCheck,
     contact: ContactRound,
 };
+
 export type Icon = keyof typeof icons;
 export const kindIcon = (k: string): Icon =>
     (({
@@ -137,7 +139,7 @@ export function iconMarkup(key: Icon) {
                     Object.entries(attr)
                         .map(([k, v]) => k + '="' + v + '"')
                         .join(" ") +
-                    "/>",
+                    "/>"
             )
             .join("") +
         "</svg>"
@@ -150,14 +152,14 @@ export const escapeHTML = (s: unknown) =>
         (c) =>
             ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
                 c
-            ]!,
+            ]!
     );
 export function actionButton(
     action: string,
     icon: Icon,
     label: string,
     cls = "",
-    only = false,
+    only = false
 ) {
     return /* HTML */ `
         <button
@@ -173,11 +175,15 @@ export function actionButton(
 }
 
 export function fieldIssue(key: string, value: string) {
-    if (!value) return "";
-    if ((key === "p.website" || key.endsWith(".url")) && !safeURL(value))
+    if (!value) {
+        return "";
+    }
+    if ((key === "p.website" || key.endsWith(".url")) && !safeURL(value)) {
         return t("Use a valid HTTP or HTTPS address.");
-    if (key === "p.email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+    }
+    if (key === "p.email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         return t("Check the email address.");
+    }
     return "";
 }
 
@@ -188,7 +194,7 @@ export function field(
     wide = false,
     icon?: Icon,
     area = false,
-    hint = "",
+    hint = ""
 ) {
     const error = fieldIssue(key, value);
     const placeholder =
@@ -225,36 +231,51 @@ ${escapeHTML(value)}</textarea>
     `;
 }
 
-export const queryElement = <T extends HTMLElement = HTMLElement>(s: string) =>
-    document.querySelector<T>(s)!;
-export function notify(msg: string) {
-    const n = queryElement("#toast"),
-        d = queryElement<HTMLDialogElement>("#modal");
-    (d.open ? d : document.body).append(n);
-    n.textContent = t(msg);
-    n.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => n.classList.remove("show"), 3500);
+export function requireElement<T extends HTMLElement = HTMLElement>(
+    selector: string
+): T {
+    const element = document.querySelector<T>(selector);
+    if (!element) {
+        throw new Error("Missing UI element: " + selector);
+    }
+    return element;
 }
 
 let toastTimer = 0;
-export function modal(title: string, html: string) {
-    const d = queryElement<HTMLDialogElement>("#modal");
-    if (d.contains(queryElement("#toast")))
-        document.body.append(queryElement("#toast"));
-    d.setAttribute("aria-labelledby", "dialog-title");
-    d.innerHTML = /* HTML */ `
+
+export function notify(message: string) {
+    const toast = requireElement("#toast");
+    const dialog = requireElement<HTMLDialogElement>("#modal");
+    const container = dialog.open ? dialog : document.body;
+    container.append(toast);
+    toast.textContent = t(message);
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+export function modal(title: string, html: string, language?: string) {
+    const dialog = requireElement<HTMLDialogElement>("#modal");
+    const toast = requireElement("#toast");
+    if (dialog.contains(toast)) {
+        document.body.append(toast);
+    }
+    dialog.setAttribute("aria-labelledby", "dialog-title");
+    dialog.innerHTML = /* HTML */ `
         <div class="modalhead">
-            <h2 id="dialog-title">${escapeHTML(t(title))}</h2>
+            <h2 id="dialog-title">${escapeHTML(t(title, language))}</h2>
             ${actionButton("close", "x", "Close", "iconbtn", true)}
         </div>
         <div class="modalbody">${html}</div>
     `;
-    if (!d.open) d.showModal();
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+    refreshTabTitle();
 }
 
 export const close = () => {
-    const toast = queryElement("#toast");
-    if (toast) document.body.append(toast);
-    queryElement<HTMLDialogElement>("#modal").close();
+    const toast = requireElement("#toast");
+    document.body.append(toast);
+    requireElement<HTMLDialogElement>("#modal").close();
 };

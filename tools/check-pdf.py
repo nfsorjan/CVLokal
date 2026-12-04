@@ -1,11 +1,22 @@
 """Check the real Chromium print output using a fictional fixture."""
 
-import sys
+import argparse
 from pypdf import PdfReader
 
-document = PdfReader(sys.argv[1])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("file")
+parser.add_argument("--letter-name", help="Check a US Letter CV bearing this name.")
+args = parser.parse_args()
+document = PdfReader(args.file)
 pages = [p.extract_text() for p in document.pages]
 text = "\n".join(pages)
+if args.letter_name:
+    first_page = document.pages[0]
+    assert abs(float(first_page.mediabox.width) - 612) < 2
+    assert abs(float(first_page.mediabox.height) - 792) < 2
+    assert args.letter_name in pages[0]
+    raise SystemExit(0)
+
 assert len(pages) >= 2, "Expected a multi-page CV"
 assert text.index("Šárka") < text.index("Senior Product Designer")
 assert "Müller" in text and "Žluťoučký" in text

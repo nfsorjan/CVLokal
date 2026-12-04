@@ -58,7 +58,7 @@ export function personalEditor(resume: Resume) {
                                     >
                                         ${t(label)}
                                     </option>
-                                `,
+                                `
                             )
                             .join("")}
                     </select>

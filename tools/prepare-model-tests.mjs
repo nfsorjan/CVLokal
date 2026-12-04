@@ -4,7 +4,7 @@ import path from "node:path";
 const dir = process.env.CV_MODEL_DIR || ".cache/test-models";
 await mkdir(dir, { recursive: true });
 const registry = JSON.parse(
-    await readFile(new URL("../src/model-registry.json", import.meta.url), "utf8"),
+    await readFile(new URL("../src/model-registry.json", import.meta.url), "utf8")
 );
 for (const [pair, parts] of Object.entries(registry)) {
     for (const [part, file] of Object.entries(parts)) {

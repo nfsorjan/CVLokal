@@ -12,7 +12,7 @@ import { t, uiLang } from "./locale";
 import { preferences } from "./preferences";
 import { paper } from "./preview";
 import { templateSample } from "./template-sample";
-import { queryElement, iconMarkup, modal, close, kindIcon } from "./ui";
+import { requireElement, iconMarkup, modal, close, kindIcon } from "./ui";
 
 type Layout = { template: Resume["design"]["template"]; sections: Section["kind"][] };
 const initialLayout: Layout = {
@@ -53,7 +53,7 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
     const layout = preferredLayout();
     let template = layout.template;
     const sections = new Set(layout.sections);
-    const dialog = queryElement<HTMLDialogElement>("#modal");
+    const dialog = requireElement<HTMLDialogElement>("#modal");
     const preventCancel = (event: Event) => event.preventDefault();
     dialog.addEventListener("cancel", preventCancel);
     function release() {
@@ -78,19 +78,20 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
         });
         step("Choose your template", 2, tiles.join(""), "layout-tiles", "Continue");
         for (const tile of dialog.querySelectorAll<HTMLButtonElement>(
-            "[data-template]",
+            "[data-template]"
         )) {
             tile.onclick = () => {
                 template = tile.dataset.template as Layout["template"];
-                for (const choice of dialog.querySelectorAll("[data-template]"))
+                for (const choice of dialog.querySelectorAll("[data-template]")) {
                     choice.setAttribute("aria-pressed", String(choice === tile));
+                }
             };
         }
-        queryElement("#setup-back").onclick = () => {
+        requireElement("#setup-back").onclick = () => {
             release();
             onBack();
         };
-        queryElement("#setup-next").onclick = sectionsStep;
+        requireElement("#setup-next").onclick = sectionsStep;
     }
 
     function sectionsStep() {
@@ -105,28 +106,31 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
                     ${iconMarkup(kindIcon(kind))}
                     <span>${t(kind)}</span>
                 </label>
-            `,
+            `
         );
         step(
             "Choose your sections",
             3,
             choices.join(""),
             "section-grid",
-            "Start editing",
+            "Start editing"
         );
         dialog.querySelectorAll<HTMLInputElement>("input").forEach((input) => {
             input.onchange = () => {
                 const kind = input.value as Section["kind"];
-                if (input.checked) sections.add(kind);
-                else sections.delete(kind);
+                if (input.checked) {
+                    sections.add(kind);
+                } else {
+                    sections.delete(kind);
+                }
             };
         });
-        queryElement("#setup-back").onclick = templateStep;
-        queryElement("#setup-next").onclick = () => {
+        requireElement("#setup-back").onclick = templateStep;
+        requireElement("#setup-next").onclick = () => {
             release();
             preferences.setItem(
                 "cv-layout",
-                JSON.stringify({ template, sections: [...sections] }),
+                JSON.stringify({ template, sections: [...sections] })
             );
             close();
             onFinish(blankDraft());
@@ -138,28 +142,26 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
         index: number,
         content: string,
         container: string,
-        next: string,
+        next: string
     ) {
-        modal(
-            title,
-            /* HTML */ `
-                <div class="setup-caption">
-                    <span>${t("Your first CV")}</span>
-                    <b>${index} / 3</b>
-                </div>
-                <p>${t("You can change these later in the editor.")}</p>
-                <div class="${container}">${content}</div>
-                <div class="wizard-actions">
-                    <button id="setup-back" class="smallbtn">${t("Back")}</button>
-                    <button id="setup-next" class="primary">
-                        ${t(next)} ${iconMarkup("next")}
-                    </button>
-                </div>
-            `,
-        );
+        const dialogMarkup = /* HTML */ `
+            <div class="setup-caption">
+                <span>${t("Your first CV")}</span>
+                <b>${index} / 3</b>
+            </div>
+            <p>${t("You can change these later in the editor.")}</p>
+            <div class="${container}">${content}</div>
+            <div class="wizard-actions">
+                <button id="setup-back" class="smallbtn">${t("Back")}</button>
+                <button id="setup-next" class="primary">
+                    ${t(next)} ${iconMarkup("next")}
+                </button>
+            </div>
+        `;
+        modal(title, dialogMarkup);
         dialog.querySelector("[data-action=close]")?.remove();
-        queryElement("#dialog-title").tabIndex = -1;
-        queryElement("#dialog-title").focus();
+        requireElement("#dialog-title").tabIndex = -1;
+        requireElement("#dialog-title").focus();
     }
     templateStep();
 }

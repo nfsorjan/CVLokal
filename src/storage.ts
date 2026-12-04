@@ -25,8 +25,9 @@ export async function save(resume: Resume) {
 export async function saveRevision(resume: Resume, previous: string | undefined) {
     await db.transaction("rw", db.resumes, async () => {
         const stored = await db.resumes.get(resume.id);
-        if (stored?.updated !== previous)
+        if (stored?.updated !== previous) {
             throw Error("This CV changed in another tab. Export a backup.");
+        }
         await save(resume);
     });
 }
@@ -36,7 +37,7 @@ export function download(records: Resume[], title: string) {
         new Blob([JSON.stringify({ format: "CVLokal/1", resumes: records }, null, 2)], {
             type: "application/json",
         }),
-        title + ".json",
+        title + ".json"
     );
 }
 
@@ -53,8 +54,9 @@ export async function photoData(file: File) {
     if (
         file.size > 8e6 ||
         !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-    )
+    ) {
         throw Error("Choose a JPG, PNG or WebP under 8 MB");
+    }
     const bitmap = await createImageBitmap(file);
     const ratio = Math.min(1, 600 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");

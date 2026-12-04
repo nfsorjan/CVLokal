@@ -21,21 +21,25 @@ export async function generateVersion(
     previous: Resume | undefined,
     signal: AbortSignal,
     download: boolean,
-    progress: (msg: string) => void,
+    progress: (msg: string) => void
 ) {
     const copy = structuredClone(source);
     const fields: { value: string; set: (v: string) => void }[] = [];
     function add<T extends object, K extends keyof T>(object: T, key: K) {
         const value = object[key];
-        if (typeof value === "string" && value.trim())
+        if (typeof value === "string" && value.trim()) {
             fields.push({ value, set: (v) => Object.assign(object, { [key]: v }) });
+        }
     }
     add(copy.personal, "headline");
     add(copy.personal, "availability");
-    if (!copy.personal.relocationMode || copy.personal.relocationMode === "custom")
+    if (!copy.personal.relocationMode || copy.personal.relocationMode === "custom") {
         add(copy.personal, "relocation");
+    }
     for (const section of copy.sections) {
-        if (section.name !== section.kind) add(section, "name");
+        if (section.name !== section.kind) {
+            add(section, "name");
+        }
         for (const entry of section.entries) {
             add(entry, "details");
             if (
@@ -47,8 +51,9 @@ export async function generateVersion(
                     "Languages",
                     "Custom section",
                 ].includes(section.kind)
-            )
+            ) {
                 add(entry, "title");
+            }
             if (
                 ![
                     "Experience",
@@ -61,8 +66,9 @@ export async function generateVersion(
                     "Certifications",
                     "Awards",
                 ].includes(section.kind)
-            )
+            ) {
                 add(entry, "subtitle");
+            }
         }
     }
     const unique = [...new Set(fields.map((f) => f.value))];
@@ -72,7 +78,7 @@ export async function generateVersion(
         target,
         signal,
         download,
-        progress,
+        progress
     );
     const byText = new Map(unique.map((v, n) => [v, result[n]]));
     fields.forEach((f) => f.set(byText.get(f.value)!));

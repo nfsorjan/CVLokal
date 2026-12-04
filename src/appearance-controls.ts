@@ -13,7 +13,9 @@ export function currentTheme(): Theme {
 }
 
 export function setTheme(theme: string) {
-    if (!themes.some((choice) => choice === theme)) return;
+    if (!themes.some((choice) => choice === theme)) {
+        return;
+    }
     preferences.setItem("cv-theme", theme);
     document.documentElement.dataset.theme = theme;
 }

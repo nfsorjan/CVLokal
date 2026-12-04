@@ -9,12 +9,7 @@ function entryFields(kind: Section["kind"], entry: Entry, index: number) {
     if (kind !== "Profile") {
         fields.push(field("Title", prefix + "title", entry.title, true));
         fields.push(
-            field(
-                "Organization or subtitle",
-                prefix + "subtitle",
-                entry.subtitle,
-                true,
-            ),
+            field("Organization or subtitle", prefix + "subtitle", entry.subtitle, true)
         );
     }
     if (!["Skills", "Languages", "Profile"].includes(kind)) {
@@ -23,9 +18,11 @@ function entryFields(kind: Section["kind"], entry: Entry, index: number) {
         fields.push(checked("Ongoing", prefix + "ongoing", entry.ongoing));
     }
     fields.push(
-        field("Description", prefix + "details", entry.details, true, undefined, true),
+        field("Description", prefix + "details", entry.details, true, undefined, true)
     );
-    if (kind !== "Profile") fields.push(field("Link", prefix + "url", entry.url, true));
+    if (kind !== "Profile") {
+        fields.push(field("Link", prefix + "url", entry.url, true));
+    }
     return fields.join("");
 }
 
@@ -51,7 +48,7 @@ export function sectionEditor(section: Section, language: string) {
                             ${entryFields(section.kind, entry, index)}
                         </div>
                     </div>
-                `,
+                `
             )
             .join("")}
         ${actionButton("entryadd", "plus", "Add entry", "softbtn")}

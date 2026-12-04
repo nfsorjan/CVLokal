@@ -5,7 +5,9 @@ import { t } from "./locale";
 
 export function formatDate(value: string, resume: Resume) {
     const parts = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value);
-    if (!parts || resume.design.dateFormat === "original") return value;
+    if (!parts || resume.design.dateFormat === "original") {
+        return value;
+    }
     return new Intl.DateTimeFormat(resume.language, {
         year: "numeric",
         month: resume.design.dateFormat === "written" ? "short" : "2-digit",
@@ -46,9 +48,11 @@ function renderEntry(entry: Section["entries"][number], resume: Resume) {
 
 function sectionHTML(section: Section, resume: Resume) {
     const rows = section.entries.filter(
-        (entry) => entry.title || entry.details || entry.subtitle,
+        (entry) => entry.title || entry.details || entry.subtitle
     );
-    if (!section.visible || !rows.length) return "";
+    if (!section.visible || !rows.length) {
+        return "";
+    }
     const content =
         section.kind === "Skills"
             ? '<div class="skills">' +
@@ -64,8 +68,8 @@ function sectionHTML(section: Section, resume: Resume) {
 }
 
 export function paper(resume: Resume) {
-    const personal = resume.personal,
-        design = resume.design;
+    const personal = resume.personal;
+    const design = resume.design;
     const contact = (icon: Icon, value: string, url = "") =>
         value
             ? /* HTML */ `

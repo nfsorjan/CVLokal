@@ -1,11 +1,11 @@
 import { schema, type Resume } from "./domain";
 import { preferences } from "./preferences";
 
-// Older releases saved the gallery example on startup. Keep its original record
+// Earlier development builds saved the gallery example on startup. Keep its original record
 // recoverable in IndexedDB and hide only the exact, unedited factory content.
 function contentSignature(resume: Resume) {
     return JSON.stringify(resume, (key, value) =>
-        ["id", "created", "updated"].includes(key) ? undefined : value,
+        ["id", "created", "updated"].includes(key) ? undefined : value
     );
 }
 
@@ -16,7 +16,7 @@ export async function visibleDocuments(documents: Resume[]) {
             (resume) =>
                 resume.title === "Product Designer CV" &&
                 resume.personal.first === "Alex" &&
-                !documents.some((version) => version.parent === resume.id),
+                !documents.some((version) => version.parent === resume.id)
         );
         if (candidate) {
             const { default: example } =

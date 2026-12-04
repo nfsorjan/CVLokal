@@ -28,7 +28,7 @@ export default defineConfig({
                             .replaceAll("](public/licenses", "](licenses")
                             .replace(
                                 "](src/model-registry.json)",
-                                "](model-registry.json)",
+                                "](model-registry.json)"
                             ),
                     });
             },

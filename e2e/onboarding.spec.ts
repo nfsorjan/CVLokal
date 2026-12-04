@@ -4,10 +4,13 @@ test("first CV is configured, stays unsaved through reload, and joins the home l
     page,
 }) => {
     await page.goto("./");
+    await expect(page).toHaveTitle("Welcome to CVLokal · CVLokal");
     await page.getByRole("button", { name: "Deutsch", exact: true }).click();
+    await expect(page).toHaveTitle("Willkommen bei CVLokal · CVLokal");
     await expect(page.locator("#region")).toHaveValue("de-AT");
     await page.locator("dialog [data-theme-choice=Dark]").click();
     await page.locator("#setup-save").click();
+    await expect(page).toHaveTitle("Vorlage auswählen · CVLokal");
     await expect(page.locator("[data-template=Alpine]")).toContainText("Linz");
     await page.locator("[data-template=Engineer]").click();
     await page.locator("#setup-next").click();
@@ -29,6 +32,7 @@ test("first CV is configured, stays unsaved through reload, and joins the home l
     await expect(heading).toHaveValue("");
     await expect(heading).toHaveAttribute("placeholder", "Kurzprofil");
     await heading.fill("Über mich");
+    await expect(page).toHaveTitle(/^Über mich ·/);
     await expect(page.locator("#status")).toContainText("Lokal gespeichert");
     await heading.fill("");
     await expect(page.locator(".section-top h2")).toHaveText("Kurzprofil");
@@ -36,16 +40,20 @@ test("first CV is configured, stays unsaved through reload, and joins the home l
     await page.locator("#region").selectOption("de-CH");
     await expect(page.locator("html")).toHaveAttribute("lang", "de-CH");
     await page.locator("dialog [data-language=cs]").click();
+    await expect(page).toHaveTitle("Nastavení · CVLokal");
     await page.locator("[data-option=doclang]").selectOption("cs");
     await page.locator("dialog [data-action=close]").click();
     await expect(heading).toHaveAttribute("placeholder", "Profesní profil");
+    await expect(page).toHaveTitle(/^Profesní profil · .* \(cs\) · CVLokal$/);
     await page.locator(".sidebtn[data-action=library]").click();
+    await expect(page).toHaveTitle("Moje životopisy · CVLokal");
     await expect(page.locator(".cv-card")).toHaveCount(1);
     await expect(page.locator(".author-credit")).toHaveAttribute(
         "href",
-        "https://github.com/nfsorjan",
+        "https://github.com/nfsorjan"
     );
     await page.locator(".card-open").click();
     await page.locator("[data-action=design]").first().click();
+    await expect(page).toHaveTitle(/^Vzhled ·/);
     await expect(page.locator(".sample").first()).toContainText("Jan Novák");
 });
