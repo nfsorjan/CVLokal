@@ -51,3 +51,31 @@ test("prints US Letter with long names and selectable text", async ({ page }, in
     });
     execFileSync("python", ["tools/check-pdf.py", file, "--letter-name", name]);
 });
+
+test("Manage sections deletes the chosen section and Undo restores its entries", async ({
+    page,
+}) => {
+    await page.goto("./#editor");
+    await page.getByRole("button", { name: "Experience", exact: true }).click();
+    await page.getByRole("button", { name: "Manage sections" }).click();
+    const remove = page.getByRole("button", {
+        name: "Delete section · Experience",
+        exact: true,
+    });
+    page.once("dialog", (dialog) => dialog.dismiss());
+    await remove.click();
+    await expect(remove).toBeVisible();
+    page.once("dialog", (dialog) => dialog.accept());
+    await remove.click();
+    await expect(remove).toHaveCount(0);
+    await expect(page.locator("#modal")).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.locator(".section-top h2")).toHaveText("Personal details");
+    await expect(page.locator("#sheetwrap")).not.toContainText(
+        "Senior Product Designer"
+    );
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(page.locator("#sheetwrap")).toContainText("Senior Product Designer");
+    await page.getByRole("button", { name: "Manage sections" }).click();
+    await expect(remove).toBeVisible();
+});

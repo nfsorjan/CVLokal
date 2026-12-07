@@ -56,3 +56,31 @@ test("delete all removes persistent records", async ({ page }) => {
     const records = await page.evaluate(readSavedCVs);
     expect(records).toHaveLength(0);
 });
+
+test("printing uses the renamed CV title and restores the editor tab", async ({
+    page,
+}, info) => {
+    await page.goto("./#editor");
+    const title = "Životopis – Jan Novák";
+    await page.getByRole("button", { name: "Rename" }).click();
+    await page.locator("#rename input").fill(title);
+    await page.locator("#rename button").click();
+    const editorTitle = await page.title();
+    await page.evaluate(() => {
+        window.print = () => {
+            window.dispatchEvent(new Event("beforeprint"));
+            document.body.dataset.printTitle = document.title;
+        };
+    });
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("button", { name: /Print \/ Save PDF/ }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-print-title", title);
+    await expect(page).toHaveTitle(title);
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    await expect(page).toHaveTitle(editorTitle);
+
+    const pdf = info.outputPath("printed.pdf");
+    await page.pdf({ path: pdf, preferCSSPageSize: true });
+    execFileSync("python", ["tools/check-pdf.py", pdf, "--title", title]);
+    await expect(page).toHaveTitle(editorTitle);
+});

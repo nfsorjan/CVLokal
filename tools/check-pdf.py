@@ -6,8 +6,13 @@ from pypdf import PdfReader
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("file")
 parser.add_argument("--letter-name", help="Check a US Letter CV bearing this name.")
+parser.add_argument("--title", help="Check the embedded PDF title.")
 args = parser.parse_args()
 document = PdfReader(args.file)
+if args.title:
+    assert document.metadata.title == args.title, document.metadata.title
+    raise SystemExit(0)
+
 pages = [p.extract_text() for p in document.pages]
 text = "\n".join(pages)
 if args.letter_name:

@@ -55,7 +55,7 @@ export function sectionEditor(section: Section, language: string) {
         <hr />
         <div class="actions">
             ${actionButton("sectionreset", "refresh", "Reset", "smallbtn")}
-            ${actionButton("sectiondelete", "trash", "Delete", "smallbtn")}
+            ${actionButton("sectiondelete", "trash", "Delete section", "smallbtn")}
         </div>
     `;
 }

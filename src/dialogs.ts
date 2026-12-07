@@ -135,20 +135,28 @@ export async function privacy(
         toggle((e.target as HTMLInputElement).checked);
 }
 
-export function manage(r: Resume) {
-    modal(
-        "Manage sections",
-        r.sections
-            .map(
-                (s, n) => /* HTML */ `
-                    <div class="listrow">
-                        ${iconMarkup(kindIcon(s.kind))}
-                        <b class="grow">${escapeHTML(sectionHeading(s, r.language))}</b>
-                        ${actionButton("sup:" + n, "up", "Move up", "iconbtn", true)}
-                        ${actionButton("sdown:" + n, "lower", "Move down", "iconbtn", true)}
-                    </div>
-                `
-            )
-            .join("") + actionButton("addsection", "plus", "Add section", "softbtn")
-    );
+export function manage(resume: Resume) {
+    const rows = resume.sections.map((section, index) => {
+        const heading = sectionHeading(section, resume.language);
+        const deleteLabel = escapeHTML(t("Delete section") + " · " + heading);
+        return /* HTML */ `
+            <div class="listrow">
+                ${iconMarkup(kindIcon(section.kind))}
+                <b class="grow">${escapeHTML(heading)}</b>
+                ${actionButton("sup:" + index, "up", "Move up", "iconbtn", true)}
+                ${actionButton("sdown:" + index, "lower", "Move down", "iconbtn", true)}
+                <button
+                    type="button"
+                    class="iconbtn"
+                    data-action="sectiondelete:${section.id}"
+                    aria-label="${deleteLabel}"
+                    title="${deleteLabel}"
+                >
+                    ${iconMarkup("trash")}
+                </button>
+            </div>
+        `;
+    });
+    const addButton = actionButton("addsection", "plus", "Add section", "softbtn");
+    modal("Manage sections", rows.join("") + addButton);
 }
