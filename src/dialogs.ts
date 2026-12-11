@@ -127,7 +127,8 @@ export async function privacy(
             ${installed.length ? actionButton("remove-packs", "trash", "Remove language packs", "smallbtn") : ""}
             ${actionButton("backup", "download", "Export all CVs", "smallbtn")}
             ${actionButton("encrypt", "lock", "Encrypted backup", "smallbtn")}
-            ${actionButton("wipe", "trash", "Delete all CVs", "smallbtn")}${offline ? actionButton("clearcache", "disk", "Remove offline files", "smallbtn") : ""}
+            ${actionButton("wipe", "trash", "Delete all CVs", "smallbtn")}
+            ${offline ? actionButton("clearcache", "disk", "Remove offline files", "smallbtn") : ""}
         </div>
     `;
     modal("Privacy & storage", dialogMarkup);

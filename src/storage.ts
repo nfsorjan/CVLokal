@@ -1,3 +1,8 @@
+import {
+    assignDocumentNumber,
+    refreshResumeTitle,
+    usesAutomaticTitle,
+} from "./resume-title";
 import Dexie, { type Table } from "dexie";
 import { schema, type Resume } from "./domain";
 
@@ -14,6 +19,25 @@ class LocalDB extends Dexie {
         super("CVLokal");
         this.version(1).stores({ resumes: "id,updated" });
         this.version(2).stores({ packs: "pair" });
+        this.version(3)
+            .stores({ resumes: "id,updated,documentNumber" })
+            .upgrade(async (transaction) => {
+                const resumes = transaction.table<Resume>("resumes");
+                const occupied = new Set<number>();
+                const originals = await resumes.toCollection().sortBy("created");
+                for (const resume of originals) {
+                    if (resume.parent || !usesAutomaticTitle(resume)) {
+                        continue;
+                    }
+                    assignDocumentNumber(resume, occupied);
+                    if (!resume.documentNumber) {
+                        continue;
+                    }
+                    occupied.add(resume.documentNumber);
+                    refreshResumeTitle(resume);
+                    await resumes.put(resume);
+                }
+            });
     }
 }
 
@@ -28,44 +52,21 @@ export async function saveRevision(resume: Resume, previous: string | undefined)
         if (stored?.updated !== previous) {
             throw Error("This CV changed in another tab. Export a backup.");
         }
+        if (stored?.documentNumber) {
+            resume.documentNumber = stored.documentNumber;
+        } else if (
+            !resume.parent &&
+            usesAutomaticTitle(resume) &&
+            resume.personal.first.trim() &&
+            resume.personal.last.trim()
+        ) {
+            // Reserve inside the write transaction so simultaneous tabs cannot allocate the same number.
+            const occupied = await db.resumes.orderBy("documentNumber").uniqueKeys();
+            assignDocumentNumber(resume, new Set(occupied.map(Number)));
+        }
+        refreshResumeTitle(resume);
         await save(resume);
     });
 }
 
-export function download(records: Resume[], title: string) {
-    downloadBlob(
-        new Blob([JSON.stringify({ format: "CVLokal/1", resumes: records }, null, 2)], {
-            type: "application/json",
-        }),
-        title + ".json"
-    );
-}
-
-export function downloadBlob(blob: Blob, filename: string) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
-
-export async function photoData(file: File) {
-    if (
-        file.size > 8e6 ||
-        !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-    ) {
-        throw Error("Choose a JPG, PNG or WebP under 8 MB");
-    }
-    const bitmap = await createImageBitmap(file);
-    const ratio = Math.min(1, 600 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, bitmap.width * ratio);
-    canvas.height = Math.max(1, bitmap.height * ratio);
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    return canvas.toDataURL("image/jpeg", 0.85);
-}
+export { download, downloadBlob, photoData } from "./files";

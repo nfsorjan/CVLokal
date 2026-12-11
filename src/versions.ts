@@ -1,3 +1,4 @@
+import { usesAutomaticTitle, refreshResumeTitle } from "./resume-title";
 import { schema, type Resume } from "./domain";
 import { type Language, names } from "./languages";
 import { translateLocally } from "./local-engine";
@@ -15,15 +16,7 @@ export function family(resume: Resume, all: ReadonlyMap<string, Resume>) {
     };
 }
 
-export async function generateVersion(
-    source: Resume,
-    target: Language,
-    previous: Resume | undefined,
-    signal: AbortSignal,
-    download: boolean,
-    progress: (msg: string) => void
-) {
-    const copy = structuredClone(source);
+function translatableFields(copy: Resume) {
     const fields: { value: string; set: (v: string) => void }[] = [];
     function add<T extends object, K extends keyof T>(object: T, key: K) {
         const value = object[key];
@@ -71,7 +64,20 @@ export async function generateVersion(
             }
         }
     }
-    const unique = [...new Set(fields.map((f) => f.value))];
+    return fields;
+}
+
+export async function generateVersion(
+    source: Resume,
+    target: Language,
+    previous: Resume | undefined,
+    signal: AbortSignal,
+    download: boolean,
+    progress: (msg: string) => void
+) {
+    const copy = structuredClone(source);
+    const fields = translatableFields(copy);
+    const unique = [...new Set(fields.map((field) => field.value))];
     const result = await translateLocally(
         unique,
         source.language,
@@ -81,7 +87,7 @@ export async function generateVersion(
         progress
     );
     const byText = new Map(unique.map((v, n) => [v, result[n]]));
-    fields.forEach((f) => f.set(byText.get(f.value)!));
+    fields.forEach((field) => field.set(byText.get(field.value)!));
     const now = new Date().toISOString();
     Object.assign(copy, {
         id: previous?.id ?? crypto.randomUUID(),
@@ -89,9 +95,18 @@ export async function generateVersion(
         language: target,
         sourceUpdated: source.updated,
         liveTranslation: true,
-        title: source.title.slice(0, 460) + " · " + names[target],
+
         created: previous?.created ?? now,
         updated: now,
     });
+    if (previous?.titleMode === "manual") {
+        copy.titleMode = "manual";
+        copy.title = previous.title;
+    } else if (usesAutomaticTitle(source)) {
+        refreshResumeTitle(copy);
+    } else {
+        delete copy.titleMode;
+        copy.title = source.title.slice(0, 460) + " · " + names[target];
+    }
     return schema.parse(copy);
 }

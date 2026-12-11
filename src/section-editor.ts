@@ -27,10 +27,17 @@ function entryFields(kind: Section["kind"], entry: Entry, index: number) {
 }
 
 export function sectionEditor(section: Section, language: string) {
+    const headingField = field(
+        "Section heading",
+        "s.name",
+        section.name === section.kind ? "" : section.name,
+        true,
+        undefined,
+        false,
+        t(section.kind, language)
+    );
     return /* HTML */ `
-        <div class="fields">
-            ${field("Section heading", "s.name", section.name === section.kind ? "" : section.name, true, undefined, false, t(section.kind, language))}
-        </div>
+        <div class="fields">${headingField}</div>
         ${checked("Show in CV", "s.visible", section.visible)}
         ${section.entries
             .map(

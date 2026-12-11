@@ -9,6 +9,7 @@
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "noEmit": true,
+        "allowImportingTsExtensions": true,
         "types": ["vite/client", "vite-plugin-pwa/client", "node"]
     },
     "include": ["src", "tests", "vite.config.ts", "e2e", "playwright.config.ts"]

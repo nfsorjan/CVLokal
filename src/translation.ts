@@ -1,8 +1,9 @@
+import { versionList } from "./translator/version-list";
 import type { Resume } from "./domain";
-import { flag, locales, names, type Language } from "./languages";
+import { names, type Language } from "./languages";
 import { family } from "./versions";
 import { estimate, route } from "./local-engine";
-import { modal, requireElement, escapeHTML, actionButton } from "./ui";
+import { modal, requireElement } from "./ui";
 import { t } from "./locale";
 
 export type Generate = (
@@ -21,54 +22,7 @@ export function versionManager(
     const controller = new AbortController();
     const dialog = requireElement<HTMLDialogElement>("#modal");
     dialog.addEventListener("close", () => controller.abort(), { once: true });
-    function row(v: Resume, isSource: boolean) {
-        return /* HTML */ `
-            <div class="listrow">
-                ${flag(v.language)}
-                <button class="itemtitle" data-action="open:${v.id}">
-                    <b>${names[v.language]}</b>
-                    <small>
-                        ${t(isSource ? "Original" : !v.liveTranslation ? "Manually edited" : v.sourceUpdated !== source.updated ? "Update available" : "Live version")}
-                    </small>
-                </button>
-                ${isSource ? "" : actionButton("delete:" + v.id, "trash", "Delete", "iconbtn", true)}
-            </div>
-        `;
-    }
-    const dialogMarkup = /* HTML */ `
-        <p>${escapeHTML(source.title)}</p>
-        ${row(source, true)} ${versions.map((x) => row(x, false)).join("")}
-        <form id="generate-versions">
-            <fieldset class="setup-group">
-                <legend>${t("Translate this CV into")}</legend>
-                <div class="target-list">
-                    ${locales
-                        .filter((l) => l !== source.language)
-                        .map(
-                            (l) => /* HTML */ `
-                                <label>
-                                    <input type="checkbox" value="${l}" />
-                                    ${flag(l)}${names[l]}
-                                </label>
-                            `
-                        )
-                        .join("")}
-                </div>
-            </fieldset>
-            <p>
-                ${t("Translations run on this device. Editing a translated CV pauses its live updates.")}
-            </p>
-            <p id="pack-size" aria-live="polite"></p>
-            <div class="actions">
-                <button id="generate" class="primary" disabled>
-                    ${t("Generate versions")}
-                </button>
-                ${actionButton("close", "x", "Close", "smallbtn")}
-            </div>
-            <output id="translation-status" role="status"></output>
-        </form>
-    `;
-    modal("Language versions", dialogMarkup);
+    modal("Language versions", versionList(source, versions));
     const form = requireElement<HTMLFormElement>("#generate-versions");
     const choices = () =>
         Array.from(

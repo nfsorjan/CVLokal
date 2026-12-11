@@ -1,0 +1,167 @@
+.sidebar {
+    width: var(--side);
+    background: #191c2b;
+    color: #c8c9d6;
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 77px;
+    padding: 0 20px;
+    color: white;
+}
+.brand img {
+    width: 34px;
+}
+.brand b {
+    font-size: 25px;
+    letter-spacing: -1.6px;
+}
+.brand b span {
+    font-weight: 500;
+}
+.brand > .iconbtn {
+    margin-left: auto;
+    color: #9294a6;
+}
+.iconbtn {
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+    color: var(--muted);
+}
+.iconbtn:hover {
+    background: #837eab19;
+}
+.sidebody {
+    padding: 21px 13px 10px;
+    overflow: auto;
+}
+.eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+}
+.sidebar .eyebrow {
+    color: #9698ab;
+    padding-left: 12px;
+}
+.sidebtn,
+.sectionlink {
+    justify-content: flex-start;
+    padding: 11px 13px;
+    width: 100%;
+    gap: 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+}
+.sidebtn:hover,
+.sectionlink:hover {
+    background: #282b3c;
+    color: white;
+}
+.sidebtn {
+    margin-top: 5px;
+}
+.sidediv {
+    height: 1px;
+    background: #343645;
+    margin: 18px 9px;
+}
+.sidehead,
+.panelcap,
+.previewbar,
+.entryhead,
+.previewfoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.sidehead {
+    margin-bottom: 8px;
+}
+.sidehead .iconbtn {
+    color: #9295a9;
+}
+.sectionlink {
+    margin: 2px 0;
+    min-height: 40px;
+}
+.sectionlink.current {
+    background: #51427e;
+    color: #fff;
+}
+.navdot {
+    margin-left: auto;
+    width: 6px;
+    height: 6px;
+    background: #c9b8ff;
+    border-radius: 50%;
+}
+.addsection {
+    border: 1px dashed #555668;
+    color: #cccadb;
+    margin: 14px 5px;
+    padding: 9px;
+    width: calc(100% - 10px);
+    font-size: 12px;
+}
+.sidefoot {
+    margin-top: auto;
+    padding: 16px 13px;
+}
+.sidefoot .sidebtn {
+    margin: 0;
+}
+.localcard {
+    margin-top: 15px;
+    border: 1px solid #363b48;
+    background: #222735;
+    border-radius: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 13px 10px;
+}
+.localicon {
+    display: grid;
+    place-items: center;
+    color: #8bd7b6;
+    background: #2c423e;
+    width: 29px;
+    height: 32px;
+    border-radius: 7px;
+}
+.localicon svg {
+    width: 16px;
+}
+.localcard b,
+.localcard small {
+    display: block;
+}
+.localcard b {
+    font-size: 12px;
+    color: #e5eee9;
+}
+.localcard small {
+    font-size: 9.5px;
+    color: #b1bab9;
+    margin-top: 3px;
+}
+main {
+    margin-left: var(--side);
+    width: calc(100% - var(--side));
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100dvh;
+}

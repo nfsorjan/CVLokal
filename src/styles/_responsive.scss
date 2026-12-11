@@ -1,0 +1,189 @@
+@media (min-width: 1550px) {
+    :root {
+        --side: 250px;
+    }
+    .editpane {
+        padding: 0 32px 32px;
+    }
+    .editcard {
+        padding: 28px;
+    }
+    .workarea {
+        grid-template-columns: minmax(420px, 0.9fr) 1.1fr;
+    }
+}
+@media (max-width: 1150px) {
+    :root {
+        --side: 190px;
+    }
+    .editpane {
+        padding: 0 15px 15px;
+    }
+    .editcard {
+        padding: 16px;
+    }
+    .photo-row {
+        flex-wrap: wrap;
+    }
+    .brand {
+        padding: 0 15px;
+    }
+    .sidefoot {
+        padding: 12px 8px;
+    }
+    .topbar,
+    .documentbar {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+    .previewbar {
+        padding: 0 15px;
+    }
+    .workarea {
+        grid-template-columns: minmax(310px, 0.95fr) minmax(295px, 1fr);
+    }
+}
+@media (max-width: 900px) {
+    .crumb .brand-home {
+        display: inline-flex;
+        min-height: 44px;
+    }
+    .crumb .crumbbtn,
+    .crumb > .icon,
+    .crumb > b {
+        display: none;
+    }
+    .sidebar {
+        display: none;
+    }
+    .navopen .sidebar {
+        display: flex;
+        width: 225px;
+        box-shadow: 12px 0 40px #19182444;
+    }
+    main {
+        margin: 0;
+        width: 100%;
+    }
+    .navtoggle {
+        display: flex;
+    }
+    .brand > .iconbtn {
+        display: flex;
+    }
+}
+@media (max-width: 700px) {
+    .topbar {
+        height: 53px;
+        min-height: 53px;
+        padding: 0 12px;
+    }
+    .topactions {
+        gap: 0;
+    }
+    .topactions > .vline,
+    .crumbbtn,
+    .crumb > .icon {
+        display: none;
+    }
+    .topactions .primary {
+        margin-left: 5px;
+        padding: 8px 10px;
+    }
+    #status {
+        font-size: 10px;
+    }
+    .documentbar {
+        flex-wrap: wrap;
+        padding: 16px;
+        gap: 10px;
+    }
+    .docicon {
+        width: 37px;
+        height: 42px;
+    }
+    .tabs {
+        margin-left: auto;
+    }
+    .tabs button {
+        padding: 6px;
+    }
+    .tabs span {
+        display: none;
+    }
+    .mobilemodes {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        background: var(--surface);
+        padding: 6px;
+        border-bottom: 1px solid var(--line);
+    }
+    .mobilemodes button {
+        font-size: 12px;
+        padding: 6px;
+    }
+    .workarea {
+        display: flex;
+        min-height: 0;
+    }
+    .editpane,
+    .previewpane {
+        width: 100%;
+    }
+    .previewpane {
+        display: none;
+    }
+    .mobilepreview .previewpane,
+    .fullpreview .previewpane {
+        display: flex;
+    }
+    .mobilepreview .editpane {
+        display: none;
+    }
+    .editpane {
+        border: 0;
+        padding: 0 14px 14px;
+    }
+    .panelcap {
+        height: 43px;
+    }
+    .editcard {
+        padding: 18px;
+    }
+    .fields {
+        gap: 14px;
+    }
+    .previewbar {
+        height: 42px;
+    }
+    .canvas {
+        padding-top: 14px;
+    }
+    .section-top h2 {
+        font-size: 19px;
+    }
+}
+@media (max-width: 480px) {
+    #status > span,
+    #network > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .crumb {
+        gap: 4px;
+    }
+}
+@media (max-width: 379px) {
+    .crumb .brand-wordmark {
+        display: none;
+    }
+    .crumb .brand-home {
+        min-width: 44px;
+        justify-content: center;
+    }
+}

@@ -1,0 +1,109 @@
+@font-face {
+    font-family: "DM Sans";
+    font-weight: 100 1000;
+    font-style: normal;
+    font-display: swap;
+    src: url("../assets/dmsans.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Lora";
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+    src: url("../assets/lora.woff2") format("woff2");
+}
+:root {
+    --surface: #fff;
+    --bg: #f8f9fc;
+    --ink: #242638;
+    --muted: #676c7a;
+    --line: #e1e3eb;
+    --purple: #6851c8;
+    --soft: #efebfc;
+    --stage: #eeeff5;
+    --side: 224px;
+    color-scheme: light;
+}
+@mixin dark {
+    --surface: #252938;
+    --bg: #202430;
+    --ink: #f3f2f9;
+    --muted: #bdc0cf;
+    --line: #424657;
+    --soft: #38334f;
+    --stage: #1e212d;
+    --purple: #b3a5ff;
+    color-scheme: dark;
+}
+:root[data-theme="Dark"] {
+    @include dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="System"] {
+        @include dark;
+    }
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    font:
+        14px/1.45 "DM Sans",
+        Arial,
+        sans-serif;
+}
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    line-height: 1.3;
+}
+button:hover {
+    filter: brightness(0.94);
+}
+button:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+    outline: 3px solid #9b85fa;
+    outline-offset: 2px;
+}
+button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+button,
+.field input,
+.field select,
+textarea {
+    border-radius: 7px;
+}
+.icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+#app {
+    display: flex;
+    min-height: 100dvh;
+}

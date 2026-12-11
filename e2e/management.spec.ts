@@ -79,3 +79,33 @@ test("Manage sections deletes the chosen section and Undo restores its entries",
     await page.getByRole("button", { name: "Manage sections" }).click();
     await expect(remove).toBeVisible();
 });
+
+test("a draft is named after both names are entered, stays editable, and respects a manual rename", async ({
+    page,
+}) => {
+    await page.goto("./#home");
+    await page.getByRole("button", { name: "New CV", exact: true }).click();
+    const heading = page.locator(".doctitle h1");
+    await page.getByLabel("First name", { exact: true }).fill("Jan");
+    await expect(heading).toHaveText("Untitled CV");
+    await page.getByLabel("Last name", { exact: true }).fill("Novák");
+    await expect(heading).toHaveText("Jan Novák - 1 - EN");
+    await expect(page).toHaveTitle(/Jan Novák - 1 - EN/);
+    await page.getByLabel("Last name", { exact: true }).press("End");
+    await page.getByLabel("Last name", { exact: true }).press("a");
+    await expect(heading).toHaveText("Jan Nováka - 1 - EN");
+    await page.locator(".sidebtn[data-action=library]").click();
+    await page
+        .locator(".cv-card")
+        .filter({ hasText: "Jan Nováka - 1 - EN" })
+        .getByLabel("Duplicate")
+        .click();
+    await expect(heading).toHaveText("Jan Nováka - 2 - EN");
+    await page.getByRole("button", { name: "Rename", exact: true }).click();
+    await page.locator("#rename input").fill("Prague application");
+    await page.locator("#rename button").click();
+    await page.getByLabel("Last name", { exact: true }).fill("Novák");
+    await expect(page.locator("#status")).toContainText("Saved locally");
+    await page.reload();
+    await expect(heading).toHaveText("Prague application");
+});

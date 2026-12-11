@@ -8,6 +8,10 @@ const sub = (title: string) => /* HTML */ `
 `;
 export function personalEditor(resume: Resume) {
     const personal = resume.personal;
+    const avatar = personal.photo
+        ? '<img alt="" src="' + escapeHTML(personal.photo) + '">'
+        : escapeHTML((personal.first[0] || "") + (personal.last[0] || "")) ||
+          iconMarkup("user");
     const relocationDetails =
         relocationMode(personal) === "places"
             ? field("Cities or regions", "p.relocation", personal.relocation, true)
@@ -16,9 +20,7 @@ export function personalEditor(resume: Resume) {
               : "";
     return /* HTML */ `
         <div class="photo-row">
-            <div class="avatar">
-                ${personal.photo ? '<img alt="" src="' + escapeHTML(personal.photo) + '">' : escapeHTML((personal.first[0] || "") + (personal.last[0] || "")) || iconMarkup("user")}
-            </div>
+            <div class="avatar">${avatar}</div>
             <div class="photo-label">
                 <b>${t("Profile photo")}</b>
                 <small>${t("Optional")} · JPG, PNG, WebP</small>

@@ -1,0 +1,169 @@
+.topbar {
+    height: 63px;
+    min-height: 63px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+.crumb,
+.topactions,
+.docmeta,
+.docmeta span,
+.tabs,
+.zoomtools,
+.previewtitle,
+.actions,
+.doctitle,
+.paperfoot,
+.paperfoot span,
+.previewfoot span {
+    display: flex;
+    align-items: center;
+}
+.crumb {
+    gap: 10px;
+    font-size: 12px;
+}
+.crumb > .icon {
+    width: 13px;
+    color: #91929e;
+}
+.brand-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.brand-home img {
+    width: 30px;
+    height: 30px;
+}
+.crumb .brand-home {
+    display: none;
+}
+.brand-wordmark {
+    font-size: 19px;
+    letter-spacing: -0.8px;
+}
+.crumbbtn {
+    color: var(--muted);
+    padding: 3px 0;
+}
+.crumbbtn .icon {
+    width: 16px;
+}
+.topactions {
+    gap: 5px;
+}
+.vline {
+    height: 18px;
+    width: 1px;
+    background: var(--line);
+    margin: 0 7px;
+}
+.primary {
+    background: #6850c9;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 15px;
+    box-shadow: 0 2px 3px #24195018;
+}
+.primary .icon:last-child:not(:first-child) {
+    width: 14px;
+}
+.topactions .primary {
+    margin-left: 10px;
+}
+#status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #367158;
+}
+#status .icon {
+    width: 16px;
+}
+.documentbar {
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 24px 30px;
+    border-bottom: 1px solid var(--line);
+    min-height: 98px;
+}
+.docicon,
+.section-symbol,
+.listicon {
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+    color: var(--purple);
+    border-radius: 10px;
+}
+.docicon {
+    width: 49px;
+    height: 53px;
+    border: 1px solid #dcd5f4;
+}
+.docicon svg {
+    width: 25px;
+    height: 25px;
+}
+.doctitle {
+    gap: 6px;
+}
+.doctitle h1 {
+    font-size: clamp(20px, 2vw, 29px);
+    font-weight: 700;
+    letter-spacing: -1.15px;
+}
+.doctitle .iconbtn svg {
+    width: 14px;
+}
+.docmeta {
+    gap: 9px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+.docmeta span {
+    gap: 5px;
+}
+.docmeta .icon {
+    width: 13px;
+    height: 13px;
+}
+.docmeta b {
+    color: #afb1bd;
+}
+.tabs {
+    gap: 2px;
+    padding: 4px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-left: auto;
+}
+.tabs button {
+    padding: 7px 12px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+.tabs .icon {
+    width: 15px;
+    height: 15px;
+}
+.tabs .active {
+    color: var(--purple);
+    background: var(--surface);
+    box-shadow: 0 1px 5px #34334721;
+}

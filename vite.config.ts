@@ -1,4 +1,5 @@
-import { cpSync, readFileSync } from "node:fs";
+import { distributionNotices } from "./tools/distribution-notices.ts";
+import { cpSync } from "node:fs";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 cpSync("node_modules/@browsermt/bergamot-translator/worker", "public/bergamot-0.4.9", {
@@ -8,31 +9,7 @@ export default defineConfig({
     css: { preprocessorOptions: { scss: { quietDeps: true } } },
     base: process.env.CV_BASE || "./",
     plugins: [
-        {
-            name: "distribution-notices",
-            generateBundle() {
-                this.emitFile({
-                    type: "asset",
-                    fileName: "model-registry.json",
-                    source: readFileSync("src/model-registry.json", "utf8"),
-                });
-                for (const fileName of [
-                    "LICENSE",
-                    "THIRD_PARTY_NOTICES.md",
-
-                ])
-                    this.emitFile({
-                        type: "asset",
-                        fileName,
-                        source: readFileSync(fileName, "utf8")
-                            .replaceAll("](public/licenses", "](licenses")
-                            .replace(
-                                "](src/model-registry.json)",
-                                "](model-registry.json)"
-                            ),
-                    });
-            },
-        },
+        distributionNotices,
         VitePWA({
             registerType: "prompt",
             manifest: {

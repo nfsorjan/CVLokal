@@ -38,7 +38,8 @@ export function designEditor(resume: Resume) {
             ${select("Header alignment", "align", ["left", "center"], design.align)}
             ${select("Section spacing", "gap", [6, 12, 18, 22], design.gap)}
             ${select("Date format", "dateFormat", ["written", "numeric", "original"], design.dateFormat)}
-            ${select("Date alignment", "dateAlign", ["right", "left"], design.dateAlign)}${design.template === "Nordic" ? select("Columns", "columns", ["one", "two"], design.columns) : ""}
+            ${select("Date alignment", "dateAlign", ["right", "left"], design.dateAlign)}
+            ${design.template === "Nordic" ? select("Columns", "columns", ["one", "two"], design.columns) : ""}
             ${select("Dates", "dates", ["range", "start"], design.dates)}
             <label class="field">
                 ${t("Accent color")}

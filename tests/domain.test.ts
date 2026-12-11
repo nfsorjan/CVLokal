@@ -12,52 +12,53 @@ import {
 import { db, save } from "../src/storage";
 
 test("versioned backup preserves content and stable IDs", () => {
-    const r = sampleResume();
-    expect(parseBackup(JSON.stringify({ format: "CVLokal/1", resumes: [r] }))).toEqual([
-        r,
-    ]);
+    const resume = sampleResume();
     expect(
-        parseBackup(JSON.stringify({ ...r, version: 0, design: undefined }))[0].design
-    ).toEqual(r.design);
-    expect(() => parseBackup(JSON.stringify({ ...r, version: 2 }))).toThrow();
+        parseBackup(JSON.stringify({ format: "CVLokal/1", resumes: [resume] }))
+    ).toEqual([resume]);
+    expect(
+        parseBackup(JSON.stringify({ ...resume, version: 0, design: undefined }))[0]
+            .design
+    ).toEqual(resume.design);
+    expect(() => parseBackup(JSON.stringify({ ...resume, version: 2 }))).toThrow();
 });
 
 test("constrains imported photos, layouts and URLs", () => {
-    const r = makeResume();
+    const resume = makeResume();
     expect(
         schema.safeParse({
-            ...r,
-            personal: { ...r.personal, photo: "https://example.com/photo" },
+            ...resume,
+            personal: { ...resume.personal, photo: "https://example.com/photo" },
         }).success
     ).toBe(false);
-    expect(schema.safeParse({ ...r, design: { ...r.design, size: 900 } }).success).toBe(
-        false
-    );
+    expect(
+        schema.safeParse({ ...resume, design: { ...resume.design, size: 900 } }).success
+    ).toBe(false);
     expect(safeURL("javascript:alert(1)")).toBe("");
     expect(safeURL("example.com")).toBe("https://example.com/");
 });
 
 test("all template preferences preserve section data and ordering", () => {
-    const r = sampleResume();
-    const original = structuredClone(r.sections);
+    const resume = sampleResume();
+    const original = structuredClone(resume.sections);
     for (const template of templates) {
-        r.design.template = template;
-        expect(schema.parse(r).sections).toEqual(original);
+        resume.design.template = template;
+        expect(schema.parse(resume).sections).toEqual(original);
     }
-    move(r.sections, 1, -1);
-    expect(r.sections[0].id).toBe(original[1].id);
-    move(r.sections, 0, -1);
-    expect(r.sections[0].id).toBe(original[1].id);
+    move(resume.sections, 1, -1);
+    expect(resume.sections[0].id).toBe(original[1].id);
+    move(resume.sections, 0, -1);
+    expect(resume.sections[0].id).toBe(original[1].id);
 });
 
 test("local copies can be edited and removed independently", async () => {
-    const r = sampleResume();
-    await save(r);
-    const clone = { ...r, id: crypto.randomUUID(), title: "Another CV" };
+    const resume = sampleResume();
+    await save(resume);
+    const clone = { ...resume, id: crypto.randomUUID(), title: "Another CV" };
     await save(clone);
-    await db.resumes.delete(r.id);
+    await db.resumes.delete(resume.id);
     expect(await db.resumes.get(clone.id)).toEqual(clone);
-    expect(await db.resumes.get(r.id)).toBeUndefined();
+    expect(await db.resumes.get(resume.id)).toBeUndefined();
 });
 
 test("legacy German backups default to Austria and preserve old relocation notes", () => {

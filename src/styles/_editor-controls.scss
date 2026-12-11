@@ -1,0 +1,119 @@
+.tick {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 14px 0;
+    font-size: 13px;
+}
+.tick input,
+input[type="checkbox"] {
+    accent-color: #6850c9;
+}
+.entry {
+    margin: 18px 0;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+}
+.entryhead {
+    margin-bottom: 10px;
+}
+.entryhead div {
+    display: flex;
+}
+.softbtn {
+    background: var(--soft);
+    color: var(--purple);
+    margin-top: 12px;
+}
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+.sample {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 7px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background: var(--bg);
+}
+.mini {
+    height: 108px;
+    display: block;
+    position: relative;
+    overflow: hidden;
+    background: white;
+    pointer-events: none;
+}
+.mini .paper {
+    transform: scale(0.195);
+    text-align: left;
+}
+.sample b {
+    font-size: 12px;
+    padding: 3px;
+}
+.sample.chosen {
+    border-color: var(--purple);
+    color: var(--purple);
+    background: var(--soft);
+}
+.sample .icon {
+    width: 12px;
+}
+.listrow,
+.option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.listicon {
+    width: 36px;
+    height: 40px;
+}
+.itemtitle,
+.option span {
+    display: block;
+    flex: 1;
+    text-align: left;
+}
+.itemtitle small,
+.option small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+}
+.option {
+    width: 100%;
+    padding: 15px;
+}
+.option > .icon:first-child {
+    color: var(--purple);
+}
+.grow {
+    flex: 1;
+}
+.actions,
+.sectionchoices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.sectionchoices {
+    padding: 4px 0;
+}
+.actions {
+    margin: 12px 0;
+}
+.gallery + .fields,
+.section-top + .fields {
+    margin-top: 18px;
+}

@@ -1,0 +1,39 @@
+import type { Resume } from "./domain";
+
+export function download(records: Resume[], title: string) {
+    downloadBlob(
+        new Blob([JSON.stringify({ format: "CVLokal/1", resumes: records }, null, 2)], {
+            type: "application/json",
+        }),
+        title + ".json"
+    );
+}
+
+export function downloadBlob(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export async function photoData(file: File) {
+    if (
+        file.size > 8e6 ||
+        !["image/png", "image/jpeg", "image/webp"].includes(file.type)
+    ) {
+        throw Error("Choose a JPG, PNG or WebP under 8 MB");
+    }
+    const bitmap = await createImageBitmap(file);
+    const ratio = Math.min(1, 600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, bitmap.width * ratio);
+    canvas.height = Math.max(1, bitmap.height * ratio);
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL("image/jpeg", 0.85);
+}

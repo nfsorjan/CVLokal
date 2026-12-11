@@ -1,3 +1,4 @@
+import { fileActions } from "./file-actions";
 import { storageActions } from "./storage-actions";
 import { sectionActions } from "./section-actions";
 import { documentActions } from "./document-actions";
@@ -13,6 +14,7 @@ import { saveCurrentResume, restoreHistory } from "./edits";
 const actions: Record<string, (argument: string) => void | Promise<void>> = {
     ...sectionActions,
     ...documentActions,
+    ...fileActions,
     ...workspaceActions,
     ...storageActions,
 };

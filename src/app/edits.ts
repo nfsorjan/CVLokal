@@ -1,13 +1,64 @@
+import type { Resume } from "../domain";
+import {
+    assignDocumentNumber,
+    occupiedNumbers,
+    refreshResumeTitle,
+} from "../resume-title";
 import { preferences } from "../preferences";
 import { saveRevision } from "../storage";
 import { session, selectedSection } from "./session";
-import { showSaveStatus, renderWorkspace } from "./render";
+import { showSaveStatus, renderWorkspace, updatePageTitle } from "./render";
 import { scheduleTranslations } from "./live-translations";
 
 let revision = 0;
 
+function updateTitle() {
+    const previous = session.resume.title;
+    refreshResumeTitle(session.resume);
+    if (session.resume.title !== previous) {
+        const heading = document.querySelector(".doctitle h1");
+        if (heading) {
+            heading.textContent = session.resume.title;
+        }
+        updatePageTitle();
+    }
+}
+
+async function persistSnapshot(snapshot: Resume) {
+    await saveRevision(snapshot, session.savedRevisions.get(snapshot.id));
+    session.savedRevisions.set(snapshot.id, snapshot.updated);
+    const current = session.documents.get(snapshot.id);
+    if (!current) {
+        return;
+    }
+
+    // The database can choose a different number if another tab saved first.
+    if (snapshot.documentNumber && snapshot.documentNumber !== current.documentNumber) {
+        current.documentNumber = snapshot.documentNumber;
+        if (current === session.resume) {
+            updateTitle();
+        } else {
+            refreshResumeTitle(current);
+        }
+        if (session.showingHome) {
+            renderWorkspace();
+        }
+    }
+    if (current.updated === snapshot.updated) {
+        scheduleTranslations(current);
+    }
+}
+
 export function saveCurrentResume() {
-    session.resume.updated = new Date().toISOString();
+    if (!session.resume.documentNumber) {
+        assignDocumentNumber(
+            session.resume,
+            occupiedNumbers(session.documents.values(), session.resume.id)
+        );
+    }
+    updateTitle();
+    const nextRevision = Math.max(Date.now(), Date.parse(session.resume.updated) + 1);
+    session.resume.updated = new Date(nextRevision).toISOString();
     session.documents.set(session.resume.id, session.resume);
     if (!session.showingHome) {
         window.history.replaceState(null, "", "#editor");
@@ -15,19 +66,16 @@ export function saveCurrentResume() {
     if (session.autosave) {
         preferences.setItem("cv-active", session.resume.id);
     }
-    scheduleTranslations(session.resume);
     const version = ++revision;
     if (!session.autosave) {
+        scheduleTranslations(session.resume);
         showSaveStatus("Temporary session");
         return;
     }
     const snapshot = structuredClone(session.resume);
     showSaveStatus("Saving…");
     session.pendingSave = session.pendingSave
-        .then(async () => {
-            await saveRevision(snapshot, session.savedRevisions.get(snapshot.id));
-            session.savedRevisions.set(snapshot.id, snapshot.updated);
-        })
+        .then(() => persistSnapshot(snapshot))
         .then(() => {
             if (version === revision && session.resume.id === snapshot.id) {
                 showSaveStatus("Saved locally");

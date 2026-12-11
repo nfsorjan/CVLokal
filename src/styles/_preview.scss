@@ -1,0 +1,41 @@
+.previewbar {
+    height: 57px;
+    flex-shrink: 0;
+    padding: 0 23px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+.previewtitle {
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.live-dot {
+    width: 7px;
+    height: 7px;
+    background: #41a480;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #41a48014;
+}
+.zoomtools {
+    gap: 2px;
+    font-size: 11px;
+    color: var(--muted);
+}
+.zoomtools .icon {
+    width: 15px;
+}
+.canvas {
+    flex: 1;
+    overflow: auto;
+    padding: 22px 0 16px;
+    background-image: radial-gradient(#9b9bae50 0.75px, transparent 0.85px);
+    background-size: 12px 12px;
+}
+.sheetwrap {
+    position: relative;
+    margin: 0 auto;
+    background: white;
+    box-shadow: 0 3px 11px #272a451c;
+    outline: 1px solid #d9dae3;
+}
