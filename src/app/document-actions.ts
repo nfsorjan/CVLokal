@@ -1,3 +1,4 @@
+import { confirmAction } from "../ui/confirmation";
 import { usesAutomaticTitle } from "../resume-title";
 import { renameDialog } from "../document-dialogs";
 import { blankDraft } from "../first-cv";
@@ -40,10 +41,14 @@ export const documentActions = {
     },
 
     async delete(documentId: string) {
+        const document = session.documents.get(documentId);
+        if (!document) {
+            return;
+        }
         if (
-            confirm(
-                t("Delete") + " “" + session.documents.get(documentId)?.title + "”?"
-            )
+            await confirmAction("Delete", t("Delete this CV from this device?"), {
+                subject: document.title,
+            })
         ) {
             await session.pendingSave;
             await db.resumes.delete(documentId);

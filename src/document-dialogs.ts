@@ -1,4 +1,4 @@
-import { kinds } from "./domain";
+import { kinds, type Resume } from "./domain";
 import { t } from "./locale";
 import {
     actionButton,
@@ -61,11 +61,17 @@ export function exportDialog() {
     modal("Export", dialogMarkup);
 }
 
-export function addSectionDialog() {
-    const dialogMarkup = /* HTML */ `
-        <div class="sectionchoices">
-            ${kinds.map((k) => actionButton("add:" + k, kindIcon(k), k, "smallbtn")).join("")}
-        </div>
-    `;
-    modal("Add section", dialogMarkup);
+export function availableSections(resume: Resume) {
+    const existing = new Set(resume.sections.map((section) => section.kind));
+    return kinds.filter((kind) => !existing.has(kind));
+}
+
+export function addSectionDialog(resume: Resume) {
+    const choices = availableSections(resume).map((kind) =>
+        actionButton("add:" + kind, kindIcon(kind), kind, "smallbtn")
+    );
+    const content = choices.length
+        ? `<div class="sectionchoices">${choices.join("")}</div>`
+        : `<p>${t("All sections have been added.")}</p>`;
+    modal("Add section", content);
 }

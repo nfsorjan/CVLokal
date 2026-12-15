@@ -1,3 +1,4 @@
+import { confirmAction } from "../ui/confirmation";
 import { defaults, type Resume } from "../domain";
 import { appearanceDialog } from "../appearance";
 import { t } from "../locale";
@@ -69,8 +70,10 @@ export const workspaceActions = {
         });
     },
 
-    designreset() {
-        if (confirm(t("Reset") + "?")) {
+    async designreset() {
+        if (
+            await confirmAction("Reset", t("Restore the default design for this CV?"))
+        ) {
             editResume(() => (session.resume.design = { ...defaults }));
         }
     },
@@ -116,7 +119,11 @@ export const workspaceActions = {
 
     async update() {
         if (
-            confirm(t("Reload to install the update? Export any temporary work first."))
+            await confirmAction(
+                "Install update",
+                t("Reload to install the update? Export any temporary work first."),
+                { destructive: false }
+            )
         ) {
             await session.pendingSave;
             await session.installUpdate?.(true);

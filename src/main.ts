@@ -1,7 +1,9 @@
 import "./styles.scss";
 import { refreshTabTitle, bindPrintTitle } from "./page-title";
 import { appearanceDialog } from "./appearance";
-import { blankDraft, chooseFirstCV } from "./first-cv";
+import { chooseFirstCV } from "./first-cv";
+import { blankDraft, preferredLayout } from "./draft-layout";
+import type { Resume } from "./domain";
 import { preferences } from "./preferences";
 import { registerSW } from "virtual:pwa-register";
 import { initLocale, t, uiLang } from "./locale";
@@ -33,8 +35,16 @@ function bindBrowserEvents() {
     document.fonts.ready.then(scalePreview);
 }
 
-function startOnboarding() {
-    appearanceDialog(true, () => chooseFirstCV(openResume, startOnboarding));
+function previewFirstCV(draft: Resume) {
+    session.resume = draft;
+    document.body.classList.add("mobilepreview");
+    renderWorkspace();
+}
+
+function startOnboarding(layout = preferredLayout()) {
+    appearanceDialog(true, () =>
+        chooseFirstCV(layout, previewFirstCV, openResume, startOnboarding)
+    );
 }
 
 function enableOfflineMode() {

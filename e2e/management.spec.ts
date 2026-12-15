@@ -62,13 +62,27 @@ test("Manage sections deletes the chosen section and Undo restores its entries",
         name: "Delete section · Experience",
         exact: true,
     });
-    page.once("dialog", (dialog) => dialog.dismiss());
+    const confirmation = page.getByRole("alertdialog");
     await remove.click();
+    await expect(confirmation).toContainText("Experience");
+    await expect(confirmation.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(remove).toBeFocused();
     await expect(remove).toBeVisible();
-    page.once("dialog", (dialog) => dialog.accept());
     await remove.click();
+    await confirmation
+        .getByRole("button", { name: "Delete section", exact: true })
+        .click();
     await expect(remove).toHaveCount(0);
     await expect(page.locator("#modal")).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Add section" }).click();
+    const picker = page.getByRole("dialog", { name: "Add section" });
+    await expect(
+        picker.getByRole("button", { name: "Experience", exact: true })
+    ).toBeVisible();
+    await expect(
+        picker.getByRole("button", { name: "Skills", exact: true })
+    ).toHaveCount(0);
     await page.getByRole("button", { name: "Close", exact: true }).click();
     await expect(page.locator(".section-top h2")).toHaveText("Personal details");
     await expect(page.locator("#sheetwrap")).not.toContainText(
@@ -78,6 +92,10 @@ test("Manage sections deletes the chosen section and Undo restores its entries",
     await expect(page.locator("#sheetwrap")).toContainText("Senior Product Designer");
     await page.getByRole("button", { name: "Manage sections" }).click();
     await expect(remove).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Add section" }).click();
+    await expect(
+        picker.getByRole("button", { name: "Experience", exact: true })
+    ).toHaveCount(0);
 });
 
 test("a draft is named after both names are entered, stays editable, and respects a manual rename", async ({

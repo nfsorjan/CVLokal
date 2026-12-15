@@ -7,6 +7,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("file")
 parser.add_argument("--letter-name", help="Check a US Letter CV bearing this name.")
 parser.add_argument("--title", help="Check the embedded PDF title.")
+parser.add_argument("--website", help="Expected website link from the CV under test.")
 args = parser.parse_args()
 document = PdfReader(args.file)
 if args.title:
@@ -33,4 +34,5 @@ links = [
     for page in document.pages
     for ref in page.get("/Annots", [])
 ]
-assert any(url.startswith("https://alexmorgan.example") for url in links)
+assert args.website, "Supply the CV website for the link check"
+assert args.website in links, f"Missing PDF link: {args.website}"

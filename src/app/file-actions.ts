@@ -1,3 +1,4 @@
+import { confirmAction } from "../ui/confirmation";
 import { nameImportedResumes, occupiedNumbers } from "../resume-title";
 import { exportDialog } from "../document-dialogs";
 import { printResume } from "../page-title";
@@ -105,8 +106,8 @@ export const fileActions = {
         });
     },
 
-    removephoto() {
-        if (confirm(t("Delete") + "?")) {
+    async removephoto() {
+        if (await confirmAction("Delete", t("Delete this photo?"))) {
             editResume(() => (session.resume.personal.photo = ""));
         }
     },

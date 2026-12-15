@@ -1,17 +1,27 @@
-import { kinds, templates, type Resume, type Section } from "./domain";
+import { kinds, templates, newSection, type Resume, type Section } from "./domain";
 import { languageOf } from "./languages";
 import { t, uiLang } from "./locale";
 import { preferences } from "./preferences";
 import { paper } from "./preview";
 import { templateSample } from "./template-sample";
 import { requireElement, iconMarkup, modal, close, kindIcon } from "./ui";
-import { blankDraft, preferredLayout, type Layout } from "./draft-layout";
+import { blankDraft, type Layout } from "./draft-layout";
 export { blankDraft } from "./draft-layout";
 
-export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => void) {
-    const layout = preferredLayout();
-    let template = layout.template;
+export function chooseFirstCV(
+    layout: Layout,
+    onPreview: (draft: Resume) => void,
+    onFinish: (draft: Resume) => void,
+    onBack: (layout: Layout) => void
+) {
+    const draft = blankDraft(layout);
     const sections = new Set(layout.sections);
+    function currentLayout(): Layout {
+        return {
+            template: draft.design.template,
+            sections: kinds.filter((kind) => sections.has(kind)),
+        };
+    }
     const dialog = requireElement<HTMLDialogElement>("#modal");
     const preventCancel = (event: Event) => event.preventDefault();
     dialog.addEventListener("cancel", preventCancel);
@@ -28,7 +38,7 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
                     type="button"
                     class="layout-tile"
                     data-template="${name}"
-                    aria-pressed="${template === name}"
+                    aria-pressed="${draft.design.template === name}"
                 >
                     <span class="layout-preview" inert>${paper(example)}</span>
                     <strong>${name}</strong>
@@ -40,7 +50,8 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
             "[data-template]"
         )) {
             tile.onclick = () => {
-                template = tile.dataset.template as Layout["template"];
+                draft.design.template = tile.dataset.template as Layout["template"];
+                onPreview(draft);
                 for (const choice of dialog.querySelectorAll("[data-template]")) {
                     choice.setAttribute("aria-pressed", String(choice === tile));
                 }
@@ -48,7 +59,7 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
         }
         requireElement("#setup-back").onclick = () => {
             release();
-            onBack();
+            onBack(currentLayout());
         };
         requireElement("#setup-next").onclick = sectionsStep;
     }
@@ -82,17 +93,20 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
                 } else {
                     sections.delete(kind);
                 }
+                draft.sections = currentLayout().sections.map(
+                    (kind) =>
+                        draft.sections.find((section) => section.kind === kind) ??
+                        newSection(kind)
+                );
+                onPreview(draft);
             };
         });
         requireElement("#setup-back").onclick = templateStep;
         requireElement("#setup-next").onclick = () => {
             release();
-            preferences.setItem(
-                "cv-layout",
-                JSON.stringify({ template, sections: [...sections] })
-            );
+            preferences.setItem("cv-layout", JSON.stringify(currentLayout()));
             close();
-            onFinish(blankDraft());
+            onFinish(draft);
         };
     }
 
@@ -122,5 +136,6 @@ export function chooseFirstCV(onFinish: (resume: Resume) => void, onBack: () => 
         requireElement("#dialog-title").tabIndex = -1;
         requireElement("#dialog-title").focus();
     }
+    onPreview(draft);
     templateStep();
 }

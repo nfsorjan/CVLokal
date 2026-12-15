@@ -8,6 +8,8 @@ test("accessible editing workspace and PDF reading order, Unicode and links", as
     await page.goto("./#editor");
     await page.getByLabel("First name", { exact: true }).fill("Šárka");
     await page.getByLabel("Last name", { exact: true }).fill("Müller");
+    const website = "https://portfolio.example.test/prace";
+    await page.getByLabel("Website", { exact: true }).fill(website);
     const audit = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
@@ -33,7 +35,7 @@ test("accessible editing workspace and PDF reading order, Unicode and links", as
         preferCSSPageSize: true,
         printBackground: true,
     });
-    execFileSync("python", ["tools/check-pdf.py", file]);
+    execFileSync("python", ["tools/check-pdf.py", file, "--website", website]);
 });
 
 test("visual template gallery", async ({ page }) => {
@@ -48,8 +50,11 @@ test("visual template gallery", async ({ page }) => {
 test("delete all removes persistent records", async ({ page }) => {
     await page.goto("./#editor");
     await page.getByRole("button", { name: "Privacy & storage" }).click();
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete all CVs" }).click();
+    await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Delete all CVs" })
+        .click();
     await expect(page.locator(".home-empty")).toBeVisible();
     await page.reload();
     await expect(page.locator(".home-empty")).toBeVisible();

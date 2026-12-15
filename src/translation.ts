@@ -1,3 +1,4 @@
+import { confirmAction } from "./ui/confirmation";
 import { versionList } from "./translator/version-list";
 import type { Resume } from "./domain";
 import { names, type Language } from "./languages";
@@ -71,7 +72,10 @@ export function versionManager(
             targets.some((l) =>
                 versions.some((v) => v.language === l && !v.liveTranslation)
             ) &&
-            !confirm(t("Replace the manually edited version with a new translation?"))
+            !(await confirmAction(
+                "Replace translation",
+                t("Replace the manually edited version with a new translation?")
+            ))
         ) {
             return;
         }

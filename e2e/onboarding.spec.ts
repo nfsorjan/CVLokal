@@ -13,8 +13,18 @@ test("first CV is configured, stays unsaved through reload, and joins the home l
     await expect(page).toHaveTitle("Vorlage auswählen · CVLokal");
     await expect(page.locator("[data-template=Alpine]")).toContainText("Linz");
     await page.locator("[data-template=Engineer]").click();
+    await expect(page.locator("#sheetwrap article")).toHaveClass(/engineer/);
+    await page.locator("#setup-back").click();
+    await page.locator("#setup-save").click();
+    await expect(page.locator("[data-template=Engineer]")).toHaveAttribute(
+        "aria-pressed",
+        "true"
+    );
     await page.locator("#setup-next").click();
     await page.locator('input[value="Education"]').uncheck();
+    await expect(
+        page.locator(".sectionlink").filter({ hasText: "Ausbildung" })
+    ).toHaveCount(0);
     await page.locator("#setup-next").click();
     await expect(page.locator("#sheetwrap article")).toHaveClass(/engineer/);
     await expect(page.locator('[data-field="p.first"]')).toHaveValue("");
@@ -56,4 +66,20 @@ test("first CV is configured, stays unsaved through reload, and joins the home l
     await page.locator("[data-action=design]").first().click();
     await expect(page).toHaveTitle(/^Vzhled ·/);
     await expect(page.locator(".sample").first()).toContainText("Jan Novák");
+});
+
+test("selecting every section during setup leaves the Add section picker empty", async ({
+    page,
+}) => {
+    await page.goto("./");
+    await page.locator("#setup-save").click();
+    await page.locator("#setup-next").click();
+    for (const section of await page.getByRole("checkbox").all()) {
+        await section.check();
+    }
+    await page.locator("#setup-next").click();
+    await page.getByRole("button", { name: "Add section", exact: true }).click();
+    const picker = page.getByRole("dialog", { name: "Add section" });
+    await expect(picker).toContainText("All sections have been added.");
+    await expect(picker.locator("[data-action^='add:']")).toHaveCount(0);
 });

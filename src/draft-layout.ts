@@ -39,9 +39,8 @@ export function preferredLayout(): Layout {
     return initialLayout;
 }
 
-export function blankDraft() {
+export function blankDraft(layout = preferredLayout()) {
     const resume = makeResume();
-    const layout = preferredLayout();
     resume.language = languageOf(uiLang());
     resume.title = t("Untitled CV");
     resume.design.template = layout.template;

@@ -1,3 +1,4 @@
+import { confirmAction } from "../ui/confirmation";
 import { blankDraft } from "../first-cv";
 import { preferences } from "../preferences";
 import { t } from "../locale";
@@ -21,7 +22,12 @@ function showPrivacySettings() {
 export const storageActions = {
     privacy: showPrivacySettings,
     async "remove-packs"() {
-        if (confirm(t("Remove language packs") + "?")) {
+        if (
+            await confirmAction(
+                "Remove language packs",
+                t("You will need to download the packs again to translate offline.")
+            )
+        ) {
             cancelLiveTranslations();
             const { removeModels } = await import("../local-engine");
             await removeModels();
@@ -30,7 +36,12 @@ export const storageActions = {
     },
 
     async clearcache() {
-        if (confirm(t("Remove offline files") + "?")) {
+        if (
+            await confirmAction(
+                "Remove offline files",
+                t("The app will need an internet connection the next time it opens.")
+            )
+        ) {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg) {
                 for (const key of await caches.keys()) {
@@ -47,7 +58,14 @@ export const storageActions = {
     },
 
     async wipe() {
-        if (confirm(t("Delete all CVs") + "?")) {
+        if (
+            await confirmAction(
+                "Delete all CVs",
+                t(
+                    "This deletes every saved CV on this device. Export a backup first if you want to keep them."
+                )
+            )
+        ) {
             await session.pendingSave;
             cancelLiveTranslations();
             await db.resumes.clear();

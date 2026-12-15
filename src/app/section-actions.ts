@@ -1,6 +1,7 @@
-import { addSectionDialog } from "../document-dialogs";
+import { confirmAction } from "../ui/confirmation";
+import { addSectionDialog, availableSections } from "../document-dialogs";
 import { t } from "../locale";
-import { newEntry, newSection, move, type Section } from "../domain";
+import { newEntry, newSection, move } from "../domain";
 import { requireElement, close, notify } from "../ui";
 import { manage } from "../dialogs";
 import { sectionHeading } from "../preview";
@@ -19,7 +20,7 @@ function moveEntry(index: string, direction: number) {
     }
 }
 
-function deleteSection(id: string) {
+async function deleteSection(id: string) {
     const fromManager = Boolean(id);
     const section = session.resume.sections.find(
         (item) => item.id === (id || session.selectedSectionId)
@@ -28,7 +29,12 @@ function deleteSection(id: string) {
         return;
     }
     const label = sectionHeading(section, session.resume.language);
-    if (!confirm(t("Delete section") + " “" + label + "”?")) {
+    const accepted = await confirmAction(
+        "Delete section",
+        t("Remove this section and its entries?"),
+        { subject: label }
+    );
+    if (!accepted) {
         return;
     }
     editResume(() => {
@@ -48,13 +54,18 @@ function deleteSection(id: string) {
 }
 
 export const sectionActions = {
-    addsection: addSectionDialog,
+    addsection() {
+        addSectionDialog(session.resume);
+    },
 
     add(kind: string) {
-        if (session.resume.sections.length >= 60) {
+        const available = availableSections(session.resume).find(
+            (choice) => choice === kind
+        );
+        if (!available || session.resume.sections.length >= 60) {
             return;
         }
-        const section = newSection(kind as Section["kind"]);
+        const section = newSection(available);
         editResume(() => {
             session.resume.sections.push(section);
             session.selectedSectionId = section.id;
@@ -95,22 +106,22 @@ export const sectionActions = {
         moveEntry(index, 1);
     },
 
-    entrydelete(index: string) {
+    async entrydelete(index: string) {
         const section = selectedSection();
         if (!section) {
             return;
         }
-        if (confirm(t("Delete") + "?")) {
+        if (await confirmAction("Delete", t("Remove this entry from your CV?"))) {
             editResume(() => section.entries.splice(Number(index), 1));
         }
     },
 
-    sectionreset() {
+    async sectionreset() {
         const section = selectedSection();
         if (!section) {
             return;
         }
-        if (confirm(t("Reset") + "?")) {
+        if (await confirmAction("Reset", t("Remove all entries from this section?"))) {
             editResume(() => (section.entries = []));
         }
     },
