@@ -70,6 +70,7 @@ test("printing uses the renamed CV title and restores the editor tab", async ({
     await page.getByRole("button", { name: "Rename" }).click();
     await page.locator("#rename input").fill(title);
     await page.locator("#rename button").click();
+    await expect(page).toHaveTitle(new RegExp(title));
     const editorTitle = await page.title();
     await page.evaluate(() => {
         window.print = () => {

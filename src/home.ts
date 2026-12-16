@@ -72,7 +72,7 @@ export function home(records: ReadonlyMap<string, Resume>, hasDraft: boolean) {
                         <h1>${t("My CVs")}</h1>
                     </div>
                     <div class="actions">
-                        ${actionButton("import", "upload", "Import JSON", "smallbtn")}
+                        ${actionButton("import", "upload", "Import CV or backup", "smallbtn")}
                         ${actionButton("new", "plus", "New CV", "primary")}
                     </div>
                 </div>

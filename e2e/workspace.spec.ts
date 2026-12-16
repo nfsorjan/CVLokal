@@ -45,7 +45,7 @@ test("edits, templates, local saves, backups and offline reload under the reposi
     await expect(page.getByLabel("First name", { exact: true })).toHaveValue("Nová");
     await page.locator(".sidebtn[data-action=library]").click();
     const fileChooser = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Import JSON" }).click();
+    await page.getByRole("button", { name: "Import CV or backup" }).click();
     const chooser = await fileChooser;
     await chooser.setFiles({
         name: "cv.json",
@@ -92,7 +92,7 @@ test("temporary changes stay in memory and invalid imports preserve the CV", asy
     await expect(page.getByLabel("First name", { exact: true })).toHaveValue("Alex");
     await page.locator(".sidebtn[data-action=library]").click();
     const fileChooser = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Import JSON" }).click();
+    await page.getByRole("button", { name: "Import CV or backup" }).click();
     const chooser = await fileChooser;
     await chooser.setFiles({
         name: "bad.json",

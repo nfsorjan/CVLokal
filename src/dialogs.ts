@@ -126,7 +126,8 @@ export async function privacy(
         <div class="actions">
             ${installed.length ? actionButton("remove-packs", "trash", "Remove language packs", "smallbtn") : ""}
             ${actionButton("backup", "download", "Export all CVs", "smallbtn")}
-            ${actionButton("encrypt", "lock", "Encrypted backup", "smallbtn")}
+            ${actionButton("encrypt", "lock", "Create encrypted backup", "smallbtn")}
+            ${actionButton("restore", "upload", "Restore encrypted backup", "smallbtn")}
             ${actionButton("wipe", "trash", "Delete all CVs", "smallbtn")}
             ${offline ? actionButton("clearcache", "disk", "Remove offline files", "smallbtn") : ""}
         </div>

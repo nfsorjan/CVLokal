@@ -1,7 +1,7 @@
 import type { Resume } from "./domain";
 import { parseBackup } from "./domain";
-import { modal, requireElement, close } from "./ui";
-import { t } from "./locale";
+
+export class BackupFileError extends Error {}
 
 const encoder = new TextEncoder();
 const magic = encoder.encode("CVLOKAL1");
@@ -23,12 +23,12 @@ async function derive(password: string, salt: Uint8Array<ArrayBuffer>) {
 }
 
 export async function seal(records: Resume[], password: string) {
-    const data = encoder.encode(
-        JSON.stringify({ format: "CVLokal/1", resumes: records })
-    );
+    const json = JSON.stringify({ format: "CVLokal/1", resumes: records });
+    const data = encoder.encode(json);
     if (data.length > 12e6) {
         throw Error("Backup exceeds 12 MB");
     }
+    parseBackup(json);
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const key = await derive(password, salt);
@@ -49,56 +49,29 @@ export async function unseal(data: ArrayBuffer, password: string) {
         bytes.length > 12e6 + 52 ||
         !magic.every((b, n) => bytes[n] === b)
     ) {
-        throw Error("Invalid encrypted backup");
+        throw new BackupFileError("Choose a valid .cvlokal backup file.");
     }
     const key = await derive(password, bytes.slice(8, 24));
-    const raw = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: bytes.slice(24, 36), additionalData: magic },
-        key,
-        bytes.slice(36)
-    );
-    return parseBackup(new TextDecoder().decode(raw));
-}
-
-export function passwordDialog(
-    create: boolean,
-    run: (password: string) => Promise<void>
-) {
-    const passwordHint = create
-        ? `<p>${t("Use at least 12 characters. Keep this password for recovery.")}</p>`
-        : "";
-    const dialogMarkup = /* HTML */ `
-        <form id="password-form">
-            <label class="field">
-                ${t("Backup password")}
-                <input
-                    type="password"
-                    autocomplete="${create ? "new-password" : "current-password"}"
-                    required
-                    ${create ? 'minlength="12"' : ""}
-                />
-            </label>
-            ${passwordHint}
-            <p role="alert"></p>
-            <button class="primary">${t("Continue")}</button>
-        </form>
-    `;
-    modal("Encrypted backup", dialogMarkup);
-    const form = requireElement<HTMLFormElement>("#password-form");
-    form.onsubmit = async (e) => {
-        e.preventDefault();
-        const button = form.querySelector("button")!;
-        button.disabled = true;
-        try {
-            await run(form.querySelector("input")!.value);
-            form.reset();
-            close();
-        } catch {
-            form.querySelector("[role=alert]")!.textContent = t(
-                "Check the password and backup file."
+    let raw: ArrayBuffer;
+    try {
+        raw = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: bytes.slice(24, 36), additionalData: magic },
+            key,
+            bytes.slice(36)
+        );
+    } catch (error) {
+        if (error instanceof DOMException && error.name === "OperationError") {
+            throw new BackupFileError(
+                "Could not unlock this backup. Check the password and file, then try again."
             );
-        } finally {
-            button.disabled = false;
         }
-    };
+        throw error;
+    }
+    try {
+        return parseBackup(new TextDecoder().decode(raw));
+    } catch {
+        throw new BackupFileError(
+            "The backup unlocked, but its CV data could not be imported."
+        );
+    }
 }

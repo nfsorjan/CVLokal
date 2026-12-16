@@ -1,10 +1,10 @@
 import { confirmAction } from "../ui/confirmation";
-import { nameImportedResumes, occupiedNumbers } from "../resume-title";
+import { importRecords } from "./import-records";
 import { exportDialog } from "../document-dialogs";
 import { printResume } from "../page-title";
 import { t } from "../locale";
-import { parseBackup, type Resume } from "../domain";
-import { db, photoData, download, downloadBlob } from "../storage";
+import { parseBackup } from "../domain";
+import { photoData, download } from "../storage";
 import { close, notify } from "../ui";
 import { session } from "./session";
 import { editResume } from "./edits";
@@ -30,32 +30,6 @@ function chooseFile(accept: string, applyChange: (file: File) => Promise<void>) 
     input.click();
 }
 
-async function importRecords(imported: Resume[]) {
-    const ids = new Map(imported.map((resume) => [resume.id, crypto.randomUUID()]));
-    for (const resume of imported) {
-        resume.id = ids.get(resume.id)!;
-        if (resume.parent) {
-            resume.parent = ids.get(resume.parent) || resume.parent;
-        }
-    }
-    await session.pendingSave;
-    if (session.autosave) {
-        await db.transaction("rw", db.resumes, async () => {
-            const numbers = await db.resumes.orderBy("documentNumber").uniqueKeys();
-            nameImportedResumes(imported, new Set(numbers.map(Number)));
-            await db.resumes.bulkAdd(imported);
-        });
-        imported.forEach((resume) =>
-            session.savedRevisions.set(resume.id, resume.updated)
-        );
-    } else {
-        nameImportedResumes(imported, occupiedNumbers(session.documents.values()));
-    }
-    imported.forEach((resume) => session.documents.set(resume.id, resume));
-    openResume(imported[0]);
-    notify("Import complete");
-}
-
 export const fileActions = {
     export: exportDialog,
 
@@ -74,28 +48,32 @@ export const fileActions = {
     },
 
     async encrypt() {
-        const { passwordDialog, seal } = await import("../encrypted-backup");
-        passwordDialog(true, async (password) =>
-            downloadBlob(
-                await seal([...session.documents.values()], password),
-                "CVLokal-backup.cvlokal"
-            )
-        );
+        const { createBackupDialog } = await import("./backup-dialogs");
+        createBackupDialog();
+    },
+
+    async restore() {
+        const { restoreBackupDialog } = await import("./backup-dialogs");
+        restoreBackupDialog();
     },
 
     import() {
         chooseFile(".json,.cvlokal,application/json", async (file) => {
             if (file.size > 12e6 + 52) {
-                throw Error("File exceeds 12 MB");
+                throw Error(t("File exceeds 12 MB"));
             }
-            if (file.name.endsWith(".cvlokal")) {
-                const { passwordDialog, unseal } = await import("../encrypted-backup");
-                passwordDialog(false, async (password) =>
-                    importRecords(await unseal(await file.arrayBuffer(), password))
-                );
-            } else {
-                await importRecords(parseBackup(await file.text()));
+            const header = await file.slice(0, 8).text();
+            if (file.name.toLowerCase().endsWith(".cvlokal") || header === "CVLOKAL1") {
+                const { restoreBackupDialog } = await import("./backup-dialogs");
+                restoreBackupDialog(file);
+                return;
             }
+            const imported = await importRecords(
+                parseBackup(await file.text()),
+                session.autosave
+            );
+            openResume(imported[0]);
+            notify("Import complete");
         });
     },
 

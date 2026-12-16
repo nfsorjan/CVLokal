@@ -100,3 +100,16 @@ dialog::backdrop {
     margin-bottom: 6px;
     overflow-wrap: anywhere;
 }
+
+#backup-form .field + .field {
+    margin-top: 12px;
+}
+#backup-form [role="alert"]:not(:empty) {
+    margin-top: 12px;
+    font-weight: 600;
+}
+.restore-list {
+    max-height: 28dvh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
