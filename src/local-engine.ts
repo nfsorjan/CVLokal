@@ -1,4 +1,7 @@
+import { translateWithTerms } from "./translator/protected-prose";
 import type { Language } from "./languages";
+import { cvTerminology } from "./translator/terminology";
+import type { Resume } from "./domain";
 import type { ModelPack } from "./storage";
 import {
     loadPack,
@@ -11,19 +14,23 @@ export { route, estimate, removeModels, type Pair } from "./translator/language-
 
 export async function translateLocally(
     text: string[],
-    from: Language,
+    source: Resume,
     to: Language,
     signal: AbortSignal,
     allowDownload: boolean,
     progress: (msg: string) => void
 ) {
-    const pairs = route(from, to);
-    const applyRegionalSpelling = (text: string) =>
-        to === "de-CH" ? text.replaceAll("ß", "ss").replaceAll("ẞ", "SS") : text;
-    if (!pairs.length) {
-        return text.map(applyRegionalSpelling);
-    }
+    const pairs = route(source.language, to);
+    const fields = text.map(cvTerminology(source, to));
     signal.throwIfAborted();
+    if (
+        !pairs.length ||
+        !fields.some((parts) =>
+            parts.some((part) => !part.fixed && /\p{L}/u.test(part.text))
+        )
+    ) {
+        return translateWithTerms(fields, to, async (items) => items);
+    }
     await prepareRuntime(signal);
     const packs: ModelPack[] = [];
     for (const pair of pairs) {
@@ -42,29 +49,32 @@ export async function translateLocally(
                 vocabs: [p.vocab],
             });
         }
-        const result: string[] = [];
-        for (let n = 0; n < text.length; n += 6) {
-            progress(Math.min(n + 6, text.length) + " / " + text.length);
-            const batch = text.slice(n, n + 6);
-            const output = await call<{ target: { text: string } }[]>("translate", {
-                models,
-                texts: batch.map((text) => ({
-                    text,
-                    html: false,
-                    qualityScores: false,
-                })),
-            });
-            if (
-                output.length !== batch.length ||
-                output.some(
-                    (x) => typeof x.target.text !== "string" || !x.target.text.trim()
-                )
-            ) {
-                throw Error("Incomplete translation");
+        return await translateWithTerms(fields, to, async (text) => {
+            const result: string[] = [];
+            for (let n = 0; n < text.length; n += 6) {
+                progress(Math.min(n + 6, text.length) + " / " + text.length);
+                const batch = text.slice(n, n + 6);
+                const output = await call<{ target: { text: string } }[]>("translate", {
+                    models,
+                    texts: batch.map((text) => ({
+                        text,
+                        html: false,
+                        qualityScores: false,
+                    })),
+                });
+                if (
+                    output.length !== batch.length ||
+                    output.some(
+                        (x) =>
+                            typeof x.target.text !== "string" || !x.target.text.trim()
+                    )
+                ) {
+                    throw Error("Incomplete translation");
+                }
+                result.push(...output.map((x) => x.target.text));
             }
-            result.push(...output.map((x) => applyRegionalSpelling(x.target.text)));
-        }
-        return result;
+            return result;
+        });
     } finally {
         worker.terminate();
     }

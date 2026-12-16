@@ -1,0 +1,150 @@
+import type { Language } from "../languages";
+import type { Resume } from "../domain";
+
+export interface TextPart {
+    text: string;
+    fixed: boolean;
+}
+
+const glossary = [
+    ["IT graduate", "absolvent oboru informačních technologií", "IT-Absolvent"],
+    [
+        "Web Developer – freelance project",
+        "Web Developer – samostatná zakázka",
+        "Webentwickler – freiberufliches Projekt",
+    ],
+    ["freelance project", "samostatná zakázka", "freiberufliches Projekt"],
+    ["private client", "individuální klient", "Privatkunde"],
+    ["software development", "vývoj softwaru", "Softwareentwicklung"],
+    [
+        "application infrastructure",
+        "aplikační infrastruktura",
+        "Anwendungsinfrastruktur",
+    ],
+    ["systems integration", "systémová integrace", "Systemintegration"],
+    ["Bachelor of Science", "Bachelor of Science", "Bachelor of Science"],
+    ["Master of Science", "Master of Science", "Master of Science"],
+] as const;
+
+const technologies = [
+    "C++",
+    "C#",
+    ".NET",
+    "ASP.NET Core",
+    "Node.js",
+    "Vue.js",
+    "TypeScript",
+    "JavaScript",
+    "PostgreSQL",
+    "SQL",
+    "Python",
+    "React",
+    "Docker",
+    "Kubernetes",
+    "GitHub Actions",
+    "CI/CD",
+    "AWS",
+    "HTML",
+    "CSS",
+];
+
+const column = (language: Language) =>
+    language === "en" ? 0 : language === "cs" ? 1 : 2;
+const literal = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function regionalProse(text: string, target: Language) {
+    if (!target.startsWith("de")) {
+        return text;
+    }
+    if (target === "de-CH") {
+        text = text.replaceAll("ß", "ss").replaceAll("ẞ", "SS");
+    }
+    return target === "de-AT"
+        ? text.replace(/\bJanuar\b/g, "Jänner")
+        : text.replace(/\bJänner\b/g, "Januar");
+}
+
+export function cvTerminology(resume: Resume, target: Language) {
+    const terms = new Map<string, string>();
+    const add = (key: string, value: string) => {
+        if (key.trim()) {
+            terms.set(key.toLowerCase(), value);
+        }
+    };
+    for (const row of glossary) {
+        add(row[column(resume.language)], row[column(target)]);
+    }
+    const licence = ["driving licence", "řidičský průkaz", "Führerschein"] as const;
+    const licenceLabel = target === "de-CH" ? "Führerausweis" : licence[column(target)];
+    add(licence[column(resume.language)], licenceLabel);
+    if (resume.language.startsWith("de")) {
+        add("Führerausweis", licenceLabel);
+    }
+    for (const name of technologies) {
+        add(name, name);
+    }
+
+    // Empty values mark verbatim spans. Keep the spelling used in the original CV.
+    const { first, last, website, email, phone, location } = resume.personal;
+    const identities = [
+        [first, last].filter(Boolean).join(" "),
+        first,
+        last,
+        website,
+        email,
+        phone,
+        location,
+    ];
+    for (const section of resume.sections) {
+        for (const entry of section.entries) {
+            if (
+                [
+                    "Experience",
+                    "Education",
+                    "Projects",
+                    "Commercial projects",
+                    "Open-source projects",
+                    "Volunteering",
+                    "Certifications",
+                    "Awards",
+                    "Publications",
+                ].includes(section.kind)
+            ) {
+                if (!terms.has(entry.subtitle.toLowerCase())) {
+                    identities.push(entry.subtitle);
+                }
+            }
+            identities.push(entry.url);
+        }
+    }
+    for (const name of identities) {
+        add(name, "");
+    }
+    const words = [...terms.keys()].sort((a, b) => b.length - a.length).map(literal);
+    const token = new RegExp(
+        [
+            String.raw`(?:https?://|www\.)[^\s<>"']+|[\w.+-]+@[\w.-]+\.[a-z]{2,}`,
+            "(?<![\\p{L}\\p{N}_])(?:" + words.join("|") + ")(?![\\p{L}\\p{N}_])",
+            String.raw`(?:[\p{L}\d-]+\.)+[a-z]{2,}(?:/[^\s<>"']*)?`,
+            String.raw`[+−-]?\d+(?:[ \u00a0\u202f]\d{3}(?!\d))*(?:[.,:/–-]\d+)*(?:[ \u00a0]?%)?`,
+        ].join("|"),
+        "giu"
+    );
+    return (text: string) => {
+        const parts: TextPart[] = [];
+        let start = 0;
+        for (const match of text.matchAll(token)) {
+            const index = match.index;
+            if (index > start) {
+                parts.push({ text: text.slice(start, index), fixed: false });
+            }
+            const value = match[0];
+            parts.push({ text: terms.get(value.toLowerCase()) || value, fixed: true });
+            start = index + value.length;
+        }
+        if (start < text.length) {
+            parts.push({ text: text.slice(start), fixed: false });
+        }
+        return parts;
+    };
+}

@@ -1,3 +1,9 @@
+import { t } from "./locale";
+import {
+    availability,
+    localizedChoice,
+    localizedRegions,
+} from "./translator/structured-fields";
 import { usesAutomaticTitle, refreshResumeTitle } from "./resume-title";
 import { schema, type Resume } from "./domain";
 import { type Language, names } from "./languages";
@@ -16,7 +22,7 @@ export function family(resume: Resume, all: ReadonlyMap<string, Resume>) {
     };
 }
 
-function translatableFields(copy: Resume) {
+function translatableFields(copy: Resume, target: Language) {
     const fields: { value: string; set: (v: string) => void }[] = [];
     function add<T extends object, K extends keyof T>(object: T, key: K) {
         const value = object[key];
@@ -25,16 +31,34 @@ function translatableFields(copy: Resume) {
         }
     }
     add(copy.personal, "headline");
-    add(copy.personal, "availability");
+    const start = localizedChoice(copy.personal.availability, availability, target);
+    if (start) {
+        copy.personal.availability = start;
+    } else {
+        add(copy.personal, "availability");
+    }
+    if (copy.personal.relocationMode === "places") {
+        copy.personal.relocation = localizedRegions(copy.personal.relocation, target);
+    }
     if (!copy.personal.relocationMode || copy.personal.relocationMode === "custom") {
         add(copy.personal, "relocation");
     }
     for (const section of copy.sections) {
-        if (section.name !== section.kind) {
+        if (section.name === t(section.kind, copy.language)) {
+            section.name = section.kind;
+        } else if (section.name !== section.kind) {
             add(section, "name");
         }
         for (const entry of section.entries) {
             add(entry, "details");
+            if (
+                section.kind === "Experience" &&
+                /^(private client|individuální klient|Privatkunde)$/iu.test(
+                    entry.subtitle
+                )
+            ) {
+                add(entry, "subtitle");
+            }
             if (
                 [
                     "Experience",
@@ -76,11 +100,11 @@ export async function generateVersion(
     progress: (msg: string) => void
 ) {
     const copy = structuredClone(source);
-    const fields = translatableFields(copy);
+    const fields = translatableFields(copy, target);
     const unique = [...new Set(fields.map((field) => field.value))];
     const result = await translateLocally(
         unique,
-        source.language,
+        source,
         target,
         signal,
         download,

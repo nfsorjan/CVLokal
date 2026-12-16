@@ -1,3 +1,4 @@
+import { availability, localizedChoice } from "./translator/structured-fields";
 import { relocationLine } from "./relocation";
 import { type Resume, type Section, safeURL } from "./domain";
 import { escapeHTML, iconMarkup, type Icon } from "./ui";
@@ -114,7 +115,14 @@ export function paper(resume: Resume) {
                 </div>
             </header>
             <div class="cvbody">
-                ${[personal.availability, relocationLine(personal, resume.language)]
+                ${[
+                    localizedChoice(
+                        personal.availability,
+                        availability,
+                        resume.language
+                    ) ?? personal.availability,
+                    relocationLine(personal, resume.language),
+                ]
                     .filter(Boolean)
                     .map((x) => "<p>" + escapeHTML(x) + "</p>")
                     .join("")}

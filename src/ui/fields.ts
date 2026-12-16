@@ -41,6 +41,7 @@ ${escapeHTML(value)}</textarea>
         : /* HTML */ `
               <input
                   data-field="${key}"
+                  ${key === "p.availability" ? 'list="availability-options"' : label === "Cities or regions" ? 'list="region-options"' : ""}
                   placeholder="${escapeHTML(placeholder)}"
                   aria-invalid="${Boolean(error)}"
                   aria-describedby="hint-${key}"

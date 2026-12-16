@@ -1,0 +1,85 @@
+import { translateWithTerms } from "../src/translator/protected-prose";
+import { beforeAll, expect, test } from "vitest";
+import { sampleResume } from "./sample-resume";
+import { initLocale } from "../src/locale";
+import { cvTerminology } from "../src/translator/terminology";
+import {
+    availability,
+    localizedChoice,
+    localizedRegions,
+} from "../src/translator/structured-fields";
+
+beforeAll(initLocale);
+
+test("recognized availability and regions use the CV locale, including older Czech free text", () => {
+    expect(localizedChoice("Nástup je možný ihned", availability, "de-AT")).toBe(
+        "Ab sofort verfügbar"
+    );
+    expect(localizedRegions("Horní Rakousko, Praha; Linz", "de-AT")).toBe(
+        "Oberösterreich, Prag; Linz"
+    );
+    expect(localizedRegions("Oberösterreich", "en")).toBe("Upper Austria");
+    expect(
+        localizedChoice("After my current project", availability, "cs")
+    ).toBeUndefined();
+});
+
+test.each([
+    ["de-AT", "Jänner", "große"],
+    ["de-DE", "Januar", "große"],
+    ["de-CH", "Januar", "grosse"],
+] as const)(
+    "regional prose keeps names, employers, credentials and links intact in %s",
+    async (locale, month, adjective) => {
+        const resume = sampleResume();
+        resume.language = "de-DE";
+        resume.personal.last = "Groß";
+        resume.sections.find(
+            (section) => section.kind === "Experience"
+        )!.entries[0].subtitle = "Weiß GmbH";
+        const source =
+            "Groß betreut seit Januar 2023 große Projekte für Weiß GmbH. Bachelor of Science, C++, https://weiß.example/jobs.";
+        const fields = [cvTerminology(resume, locale)(source)];
+        const [result] = await translateWithTerms(
+            fields,
+            locale,
+            async (sentences) => sentences
+        );
+        expect(result).toBe(
+            `Groß betreut seit ${month} 2023 ${adjective} Projekte für Weiß GmbH. Bachelor of Science, C++, https://weiß.example/jobs.`
+        );
+    }
+);
+
+test("a dropped placeholder retries the prose without losing the number or technology", async () => {
+    const fields = [
+        cvTerminology(sampleResume(), "cs")("Delivered 12 projects using .NET"),
+    ];
+    const [result] = await translateWithTerms(fields, "cs", async (items) =>
+        items.map((text) => {
+            if (text.includes("CVLTERM")) {
+                return "Projekty";
+            }
+            return text === "Delivered" ? "Dodáno" : "projektů s využitím";
+        })
+    );
+    expect(result).toBe("Dodáno 12 projektů s využitím .NET");
+});
+
+test("a Swiss driving licence label can be translated back into Czech", async () => {
+    const resume = sampleResume();
+    resume.language = "cs";
+    const [swiss] = await translateWithTerms(
+        [cvTerminology(resume, "de-CH")("řidičský průkaz")],
+        "de-CH",
+        async (items) => items
+    );
+    expect(swiss).toBe("Führerausweis");
+    resume.language = "de-CH";
+    const [czech] = await translateWithTerms(
+        [cvTerminology(resume, "cs")(swiss)],
+        "cs",
+        async (items) => items
+    );
+    expect(czech).toBe("řidičský průkaz");
+});

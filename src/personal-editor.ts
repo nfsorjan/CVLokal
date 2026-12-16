@@ -1,3 +1,4 @@
+import { availability, regions } from "./translator/structured-fields";
 import { relocationChoices, relocationMode } from "./relocation";
 import type { Resume } from "./domain";
 import { actionButton, field, escapeHTML, iconMarkup } from "./ui";
@@ -66,6 +67,12 @@ export function personalEditor(resume: Resume) {
                     </select>
                 </label>
                 ${relocationDetails}
+                <datalist id="availability-options">
+                    ${availability.map((key) => `<option value="${escapeHTML(t(key, resume.language))}"></option>`).join("")}
+                </datalist>
+                <datalist id="region-options">
+                    ${regions.map((key) => `<option value="${escapeHTML(t(key, resume.language))}"></option>`).join("")}
+                </datalist>
             </div>
         </details>
     `;
