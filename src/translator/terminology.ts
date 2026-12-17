@@ -14,7 +14,29 @@ const glossary = [
         "Webentwickler – freiberufliches Projekt",
     ],
     ["freelance project", "samostatná zakázka", "freiberufliches Projekt"],
-    ["private client", "individuální klient", "Privatkunde"],
+    ["private client", "individuální klient", "Auftraggeber"],
+    [
+        "graduated with honours",
+        "odmaturoval s vyznamenáním",
+        "Abschluss mit Auszeichnung",
+    ],
+    ["native speaker", "rodilý mluvčí", "Muttersprache"],
+    ["actively learning", "aktivně se učím", "Derzeit im Ausbau"],
+    [
+        "co-founder and technical contributor",
+        "spoluzakladatel a technický přispěvatel",
+        "Mitgründer und technischer Mitwirkender",
+    ],
+    [
+        "client web development projects",
+        "komerční webové zakázky",
+        "Kundenprojekte im Bereich Webentwicklung",
+    ],
+    [
+        "independent international community project",
+        "nezávislý mezinárodní komunitní projekt",
+        "unabhängiges internationales Community-Projekt",
+    ],
     ["software development", "vývoj softwaru", "Softwareentwicklung"],
     [
         "application infrastructure",
@@ -39,7 +61,20 @@ const technologies = [
     "SQL",
     "Python",
     "React",
+    "Docker Compose",
     "Docker",
+    "Java",
+    "Go",
+    "Git",
+    "GitHub",
+    "Spring Boot",
+    "Ubuntu Linux",
+    "Windows Server",
+    "OpenSSL",
+    "Ghidra",
+    "Linux",
+    "Discord",
+    "Shoptet",
     "Kubernetes",
     "GitHub Actions",
     "CI/CD",
@@ -73,6 +108,20 @@ export function cvTerminology(resume: Resume, target: Language) {
     };
     for (const row of glossary) {
         add(row[column(resume.language)], row[column(target)]);
+    }
+    if (resume.language === "cs") {
+        add(
+            "odmaturovala s vyznamenáním",
+            target.startsWith("de")
+                ? "Abschluss mit Auszeichnung"
+                : "graduated with honours"
+        );
+        add(
+            "komerčních webových zakázek",
+            target.startsWith("de")
+                ? "Kundenprojekten im Bereich Webentwicklung"
+                : "client web development projects"
+        );
     }
     const licence = ["driving licence", "řidičský průkaz", "Führerschein"] as const;
     const licenceLabel = target === "de-CH" ? "Führerausweis" : licence[column(target)];
@@ -111,7 +160,27 @@ export function cvTerminology(resume: Resume, target: Language) {
                 ].includes(section.kind)
             ) {
                 if (!terms.has(entry.subtitle.toLowerCase())) {
-                    identities.push(entry.subtitle);
+                    identities.push(entry.subtitle.split(/\s+[–—-]\s+/, 1)[0]);
+                }
+            }
+            if (
+                [
+                    "Projects",
+                    "Commercial projects",
+                    "Open-source projects",
+                    "Publications",
+                    "Certifications",
+                    "Awards",
+                ].includes(section.kind)
+            ) {
+                const name = entry.title.split(/\s+[–—-]\s+/, 1)[0];
+                if (
+                    !terms.has(name.toLowerCase()) &&
+                    !/(developer|spoluzakladatel|co-founder|mitgründer|contributor|přispěvatel)/iu.test(
+                        name
+                    )
+                ) {
+                    identities.push(name);
                 }
             }
             identities.push(entry.url);
@@ -134,6 +203,9 @@ export function cvTerminology(resume: Resume, target: Language) {
         const parts: TextPart[] = [];
         let start = 0;
         for (const match of text.matchAll(token)) {
+            if (match[0].toLowerCase() === "go" && match[0] !== "Go") {
+                continue;
+            }
             const index = match.index;
             if (index > start) {
                 parts.push({ text: text.slice(start, index), fixed: false });

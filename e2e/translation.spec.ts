@@ -1,3 +1,5 @@
+import { sampleResume } from "../tests/sample-resume";
+import { newEntry, newSection } from "../src/domain";
 import { test, expect, readSavedCVs } from "./workspace-fixture";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -169,3 +171,77 @@ for (const [source, target, headline, expectedTerm] of [
         }
     );
 }
+
+test("a Czech CV exports German labels, roles and technology names", async ({
+    page,
+}) => {
+    await serveTestPacks(page);
+    const source = sampleResume();
+    source.language = "cs";
+    const projects = newSection("Projects");
+    projects.entries = [
+        newEntry(
+            "Spoluzakladatel a technický přispěvatel",
+            "Meridian – nezávislý mezinárodní komunitní projekt",
+            "2023",
+            "současnost",
+            "Technologie: Docker Compose, Java a Spring Boot."
+        ),
+    ];
+    const clients = newSection("Commercial projects");
+    clients.entries = [
+        newEntry("Web Developer – samostatná zakázka", "Individuální klient"),
+    ];
+    const languages = newSection("Languages");
+    languages.entries = [
+        newEntry("English", "C1", "", "", "Aktivně se učím"),
+        newEntry("Čeština", "C2", "", "", "Rodilý mluvčí"),
+    ];
+    const education = newSection("Education");
+    education.entries = [
+        newEntry("IT", "Test Institut", "", "", "Odmaturoval s vyznamenáním"),
+    ];
+    source.sections = [projects, clients, languages, education];
+    source.personal.relocationMode = "places";
+    source.personal.relocation = "Horní Rakousko";
+    source.personal.headline = "Realizace komerčních webových zakázek";
+    await page.goto("./#home");
+    const chosen = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Import CV or backup" }).click();
+    await (
+        await chosen
+    ).setFiles({
+        name: "test.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(source)),
+    });
+    await expect(page.locator("#sheetwrap")).toContainText(
+        "Mohu se přestěhovat do Horního Rakouska"
+    );
+    await page.locator(".sidebtn[data-action=variant]").click();
+    await page.locator('input[value="de-AT"]').check();
+    await page.locator("#generate").click();
+    await expect(page.locator("#translation-status")).toContainText("Versions ready", {
+        timeout: 30000,
+    });
+    await page.locator("dialog .itemtitle").last().click();
+    const paper = page.locator("#sheetwrap");
+    for (const phrase of [
+        "Docker Compose",
+        "Java",
+        "Spring Boot",
+        "Mitgründer und technischer Mitwirkender",
+        "Meridian – unabhängiges internationales Community-Projekt",
+        "Auftraggeber",
+        "Webentwickler – freiberufliches Projekt",
+        "2023 – heute",
+        "Englisch · C1",
+        "Derzeit im Ausbau",
+        "Muttersprache",
+        "Abschluss mit Auszeichnung",
+        "Umzugsbereit nach Oberösterreich",
+        "Kundenprojekten im Bereich Webentwicklung",
+    ]) {
+        await expect(paper).toContainText(phrase);
+    }
+});

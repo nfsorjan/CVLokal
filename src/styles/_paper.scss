@@ -202,3 +202,21 @@
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
+
+.cvbody:has(> p:first-child) {
+    padding-top: 6mm;
+}
+.entry-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font: inherit;
+    color: inherit;
+}
+.entry-table td {
+    padding: 0;
+    vertical-align: top;
+}
+.entry-line {
+    white-space: pre-wrap;
+}

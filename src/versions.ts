@@ -4,6 +4,8 @@ import {
     availability,
     localizedChoice,
     localizedRegions,
+    localizedLanguage,
+    currentDateLabel,
 } from "./translator/structured-fields";
 import { usesAutomaticTitle, refreshResumeTitle } from "./resume-title";
 import { schema, type Resume } from "./domain";
@@ -31,6 +33,20 @@ function translatableFields(copy: Resume, target: Language) {
             fields.push({ value, set: (v) => Object.assign(object, { [key]: v }) });
         }
     }
+    function addDescriptor(
+        entry: Resume["sections"][number]["entries"][number],
+        key: "title" | "subtitle"
+    ) {
+        const match = /^(.*?\s+[–—-]\s+)(.+)$/u.exec(entry[key]);
+        if (match) {
+            fields.push({
+                value: match[2],
+                set: (translated) => {
+                    entry[key] = match[1] + translated;
+                },
+            });
+        }
+    }
     add(copy.personal, "headline");
     const start = localizedChoice(copy.personal.availability, availability, target);
     if (start) {
@@ -51,54 +67,60 @@ function translatableFields(copy: Resume, target: Language) {
             add(section, "name");
         }
         for (const entry of section.entries) {
+            const project = [
+                "Projects",
+                "Commercial projects",
+                "Open-source projects",
+            ].includes(section.kind);
+            const namedTitle =
+                project ||
+                ["Awards", "Certifications", "Publications"].includes(section.kind);
+            entry.end = currentDateLabel(entry.end, target);
+
+            // Older CVs sometimes store a role in the project name field.
+            const roleTitle =
+                /(?:spoluzakladatel|co-founder|mitgründer|developer|vývojář|entwickler|maintainer|přispěvatel|contributor)/iu.test(
+                    entry.title
+                );
             if (section.kind === "Languages") {
                 Object.assign(entry, languageEntry(entry));
+                const language = localizedLanguage(entry.title, target);
+                if (language) {
+                    entry.title = language;
+                } else {
+                    add(entry, "title");
+                }
+                const native = localizedChoice(
+                    entry.subtitle,
+                    ["Native language"],
+                    target
+                );
+                if (native) {
+                    entry.subtitle = native;
+                } else if (
+                    !proficiencyLevels.some((level) => level === entry.subtitle)
+                ) {
+                    add(entry, "subtitle");
+                }
+            } else {
+                if (!namedTitle || (project && roleTitle)) {
+                    add(entry, "title");
+                } else {
+                    addDescriptor(entry, "title");
+                }
+
+                if (
+                    ["Skills", "Custom section", "Profile"].includes(section.kind) ||
+                    /^(private client|individuální klient|Privatkunde|Auftraggeber|Einzelkunde)$/iu.test(
+                        entry.subtitle
+                    )
+                ) {
+                    add(entry, "subtitle");
+                } else {
+                    addDescriptor(entry, "subtitle");
+                }
             }
             add(entry, "details");
-            if (
-                section.kind === "Experience" &&
-                /^(private client|individuální klient|Privatkunde)$/iu.test(
-                    entry.subtitle
-                )
-            ) {
-                add(entry, "subtitle");
-            }
-            if (
-                [
-                    "Experience",
-                    "Education",
-                    "Volunteering",
-                    "Skills",
-                    "Languages",
-                    "Custom section",
-                ].includes(section.kind)
-            ) {
-                add(entry, "title");
-            }
-            const native =
-                section.kind === "Languages" &&
-                localizedChoice(entry.subtitle, ["Native language"], target);
-            if (native) {
-                entry.subtitle = native;
-            } else if (
-                !(
-                    section.kind === "Languages" &&
-                    proficiencyLevels.some((level) => level === entry.subtitle)
-                ) &&
-                ![
-                    "Experience",
-                    "Education",
-                    "Volunteering",
-                    "Commercial projects",
-                    "Open-source projects",
-                    "Projects",
-                    "Publications",
-                    "Certifications",
-                    "Awards",
-                ].includes(section.kind)
-            ) {
-                add(entry, "subtitle");
-            }
         }
     }
     return fields;

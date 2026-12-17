@@ -1,6 +1,8 @@
 """Check the real Chromium print output using a fictional fixture."""
 
 import argparse
+import re
+import pymupdf
 from pypdf import PdfReader
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -8,6 +10,9 @@ parser.add_argument("file")
 parser.add_argument("--letter-name", help="Check a US Letter CV bearing this name.")
 parser.add_argument("--title", help="Check the embedded PDF title.")
 parser.add_argument("--website", help="Expected website link from the CV under test.")
+parser.add_argument(
+    "--project", help="Check project continuation headings and page numbering."
+)
 args = parser.parse_args()
 document = PdfReader(args.file)
 if args.title:
@@ -16,6 +21,19 @@ if args.title:
 
 pages = [p.extract_text() for p in document.pages]
 text = "\n".join(pages)
+if args.project:
+    with pymupdf.open(args.file) as pdf:
+        extracted = [page.get_text() for page in pdf]
+    for parsed in (pages, extracted):
+        project_pages = [page for page in parsed if "Milestone" in page]
+        assert len(project_pages) >= 2
+        assert all(args.project in page for page in project_pages)
+        for index, page in enumerate(parsed, 1):
+            assert f"{index} / {len(parsed)}" in page
+        milestones = re.findall(r"Milestone\s+(\d+)", "\n".join(parsed))
+        assert list(map(int, milestones)) == list(range(1, 101))
+    raise SystemExit(0)
+
 if args.letter_name:
     first_page = document.pages[0]
     assert abs(float(first_page.mediabox.width) - 612) < 2

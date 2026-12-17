@@ -32,7 +32,7 @@ export function designEditor(resume: Resume) {
         <div class="fields">
             ${select("Font", "font", ["Lora", "DM Sans", "Georgia"], design.font)}
             ${select("Font size", "size", [9, 10, 11, 12, 13], design.size)}
-            ${select("Margins", "margin", [10, 15, 20, 25], design.margin)}
+            ${select("Margins (mm)", "margin", [10, 12, 15, 20, 25], design.margin)}
             ${select("Spacing", "spacing", [1.2, 1.45, 1.6, 1.8], design.spacing)}
             ${select("Page size", "page", ["A4", "Letter"], design.page)}
             ${select("Header alignment", "align", ["left", "center"], design.align)}
@@ -46,6 +46,7 @@ export function designEditor(resume: Resume) {
                 <input data-field="d.accent" type="color" value="${design.accent}" />
             </label>
         </div>
+        ${checked("Page numbers", "d.pageNumbers", design.pageNumbers)}
         ${checked("Profile photo", "d.photo", design.photo)}
         ${checked("Section separators", "d.lines", design.lines)}
         ${actionButton("designreset", "refresh", "Reset", "smallbtn")}

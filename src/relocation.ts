@@ -1,4 +1,4 @@
-import { localizedRegions } from "./translator/structured-fields";
+import { relocationDestination } from "./translator/structured-fields";
 import type { Resume } from "./domain";
 import { t } from "./locale";
 
@@ -15,11 +15,7 @@ export const relocationMode = (p: Personal) =>
 export function relocationLine(p: Personal, language: Resume["language"]) {
     switch (relocationMode(p)) {
         case "places":
-            return p.relocation
-                ? t("Open to relocation to", language) +
-                      " " +
-                      localizedRegions(p.relocation, language)
-                : "";
+            return p.relocation ? relocationDestination(p.relocation, language) : "";
         case "custom":
             return p.relocation;
         case "open":

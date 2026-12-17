@@ -53,3 +53,56 @@ export function localizedRegions(value: string, language: Language) {
         })
         .join("");
 }
+
+const cvLanguages = [
+    "English",
+    "German",
+    "Czech",
+    "Slovak",
+    "French",
+    "Spanish",
+    "Polish",
+    "Russian",
+    "Italian",
+    "Ukrainian",
+    "Dutch",
+    "Portuguese",
+];
+export function localizedLanguage(value: string, target: Language) {
+    return localizedChoice(value, cvLanguages, target);
+}
+
+export function currentDateLabel(value: string, language: Language) {
+    return /^(současnost|dosud|present|current|heute|gegenwart|bis heute)$/iu.test(
+        value.trim()
+    )
+        ? t("Present", language)
+        : value;
+}
+
+// After Czech “do”, a destination takes the genitive. Leave unknown names as typed.
+const czechDestinations: Record<string, string> = {
+    "Horní Rakousko": "Horního Rakouska",
+    "Dolní Rakousko": "Dolního Rakouska",
+    Vídeň: "Vídně",
+    Štýrsko: "Štýrska",
+    Korutany: "Korutan",
+    Tyrolsko: "Tyrolska",
+    Salcbursko: "Salcburska",
+    Burgenland: "Burgenlandu",
+    Vorarlbersko: "Vorarlberska",
+    "Jižní Čechy": "jižních Čech",
+    Praha: "Prahy",
+    Bavorsko: "Bavorska",
+    Curych: "Curychu",
+};
+export function relocationDestination(value: string, language: Language) {
+    const places = localizedRegions(value, language);
+    if (language === "cs") {
+        const destination = czechDestinations[places.trim()];
+        if (typeof destination === "string") {
+            return "Mohu se přestěhovat do " + destination;
+        }
+    }
+    return t("Open to relocation to", language) + " " + places;
+}

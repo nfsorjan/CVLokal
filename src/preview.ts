@@ -1,5 +1,9 @@
 import { languageEntry, textLayout } from "./section-fields";
-import { availability, localizedChoice } from "./translator/structured-fields";
+import {
+    availability,
+    localizedChoice,
+    currentDateLabel,
+} from "./translator/structured-fields";
 import { relocationLine } from "./relocation";
 import { type Resume, type Section, safeURL } from "./domain";
 import { escapeHTML, iconMarkup, type Icon } from "./ui";
@@ -8,7 +12,7 @@ import { t } from "./locale";
 export function formatDate(value: string, resume: Resume) {
     const parts = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value);
     if (!parts || resume.design.dateFormat === "original") {
-        return value;
+        return currentDateLabel(value, resume.language);
     }
     return new Intl.DateTimeFormat(resume.language, {
         year: "numeric",
@@ -35,17 +39,22 @@ function renderEntry(entry: Section["entries"][number], resume: Resume) {
         .join(" – ");
     const url = safeURL(entry.url);
     const link = url ? `<a href="${escapeHTML(url)}">${escapeHTML(entry.url)}</a>` : "";
+    const heading = `<div class="cvrow"><strong>${escapeHTML(entry.title)}</strong><small>${escapeHTML(dates)}</small></div>
+        <div class="employer">${escapeHTML(entry.subtitle)}</div>`;
+    if (entry.details && (entry.title || entry.subtitle)) {
+        // The print engine repeats the table header when an entry is taller than a page.
+        const paragraphs = entry.details
+            .split(/\r?\n/)
+            .map(
+                (line) =>
+                    `<tr><td class="entry-line">${escapeHTML(line) || "<br>"}</td></tr>`
+            )
+            .join("");
+        return `<table role="presentation" class="cventry entry-table"><thead><tr><td>${heading}</td></tr></thead>
+            <tbody>${paragraphs}${link ? `<tr><td>${link}</td></tr>` : ""}</tbody></table>`;
+    }
     const details = entry.details ? `<p>${escapeHTML(entry.details)}</p>` : "";
-    return /* HTML */ `
-        <div class="cventry ${entry.details.length > 800 ? "long-entry" : ""}">
-            <div class="cvrow">
-                <strong>${escapeHTML(entry.title)}</strong>
-                <small>${escapeHTML(dates)}</small>
-            </div>
-            <div class="employer">${escapeHTML(entry.subtitle)}</div>
-            ${details} ${link}
-        </div>
-    `;
+    return `<div class="cventry">${heading}${details}${link}</div>`;
 }
 
 function sectionHTML(section: Section, resume: Resume) {

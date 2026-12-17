@@ -90,3 +90,32 @@ test("printing uses the renamed CV title and restores the editor tab", async ({
     execFileSync("python", ["tools/check-pdf.py", pdf, "--title", title]);
     await expect(page).toHaveTitle(editorTitle);
 });
+
+test("oversized projects repeat their heading and optional page number in print", async ({
+    page,
+}, info) => {
+    await page.goto("./#editor");
+    await page.getByRole("button", { name: "Add section", exact: true }).click();
+    await page.getByRole("button", { name: "Projects", exact: true }).click();
+    await page.getByRole("button", { name: "Add entry", exact: true }).click();
+    await page.getByLabel("Project name").fill("Project Meridian");
+    await page
+        .getByLabel("Contribution and results")
+        .fill(
+            Array.from(
+                { length: 100 },
+                (_, i) => "Milestone " + (i + 1) + " completed."
+            ).join("\n")
+        );
+    await page.getByRole("button", { name: "Design", exact: true }).click();
+    await page.getByLabel("Page numbers", { exact: true }).check();
+    await page.getByLabel("Margins (mm)").selectOption("12");
+    const file = info.outputPath("numbered.pdf");
+    await page.pdf({ path: file, preferCSSPageSize: true });
+    execFileSync("python", [
+        "tools/check-pdf.py",
+        file,
+        "--project",
+        "Project Meridian",
+    ]);
+});

@@ -14,8 +14,11 @@ export function renderPreview(resume: Resume) {
         style.id = "print-rule";
         document.head.append(style);
     }
-    style.textContent =
-        "@page{size:" + resume.design.page + ";margin:" + resume.design.margin + "mm}";
+    const { page, margin, pageNumbers } = resume.design;
+    const footer = pageNumbers
+        ? '@bottom-center { content: counter(page) " / " counter(pages); font: 9pt sans-serif; }'
+        : "";
+    style.textContent = `@page { size: ${page}; margin: ${margin}mm; ${footer} }`;
 }
 
 export function scalePreview() {

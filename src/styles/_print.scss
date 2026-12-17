@@ -68,8 +68,9 @@
     .cventry {
         break-inside: avoid;
     }
-    .long-entry {
-        break-inside: auto;
+    .entry-table thead {
+        display: table-header-group;
+        break-inside: avoid;
     }
     p {
         orphans: 3;
