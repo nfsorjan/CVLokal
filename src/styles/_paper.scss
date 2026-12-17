@@ -196,3 +196,9 @@
 .nolines .cvsection h3:after {
     display: none;
 }
+
+.paper .custom-list li,
+.paper .custom-paragraph {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}

@@ -23,7 +23,8 @@ export function field(
     wide = false,
     icon?: Icon,
     area = false,
-    hint = ""
+    hint = "",
+    suggestions = ""
 ) {
     const error = fieldIssue(key, value);
     const placeholder =
@@ -33,15 +34,27 @@ export function field(
             : key === "p.relocation"
               ? t("For example, Vienna or Graz")
               : "");
+    const list =
+        suggestions ||
+        (key === "p.availability"
+            ? "availability-options"
+            : label === "Cities or regions"
+              ? "region-options"
+              : "");
     const control = area
         ? /* HTML */ `
-              <textarea data-field="${key}" maxlength="30000">
+              <textarea
+                  aria-labelledby="label-${key}"
+                  data-field="${key}"
+                  maxlength="30000"
+              >
 ${escapeHTML(value)}</textarea>
           `
         : /* HTML */ `
               <input
+                  aria-labelledby="label-${key}"
                   data-field="${key}"
-                  ${key === "p.availability" ? 'list="availability-options"' : label === "Cities or regions" ? 'list="region-options"' : ""}
+                  ${list ? `list="${escapeHTML(list)}"` : ""}
                   placeholder="${escapeHTML(placeholder)}"
                   aria-invalid="${Boolean(error)}"
                   aria-describedby="hint-${key}"
@@ -52,7 +65,7 @@ ${escapeHTML(value)}</textarea>
           `;
     return /* HTML */ `
         <label class="field ${wide ? "wide" : ""}">
-            <span>${escapeHTML(t(label))}</span>
+            <span id="label-${key}">${escapeHTML(t(label))}</span>
             <span class="inputwrap">${icon ? iconMarkup(icon) : ""}${control}</span>
             <small class="field-error" id="hint-${key}" ${error ? "" : "hidden"}>
                 ${escapeHTML(error)}

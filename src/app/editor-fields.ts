@@ -1,3 +1,4 @@
+import { customLayouts, languageEntry } from "../section-fields";
 import { type Resume } from "../domain";
 import { requireElement, fieldIssue } from "../ui";
 import { settings } from "../dialogs";
@@ -34,7 +35,11 @@ function onFieldInput(event: Event) {
         Object.assign(section, { [fieldName]: value });
     }
     if (group === "e" && section) {
-        Object.assign(section.entries[Number(fieldName)], { [entryField]: value });
+        const entry = section.entries[Number(fieldName)];
+        if (section.kind === "Languages") {
+            Object.assign(entry, languageEntry(entry));
+        }
+        Object.assign(entry, { [entryField]: value });
     }
     if (group === "d") {
         Object.assign(session.resume.design, { [fieldName]: value });
@@ -60,6 +65,19 @@ function onOptionChange(event: Event) {
     const control = event.target as HTMLSelectElement;
     const option = control.dataset.option;
     if (!option) {
+        return;
+    }
+    if (option === "sectionLayout") {
+        const section = selectedSection();
+        const layout = customLayouts.find((value) => value === control.value);
+        if (section?.kind === "Custom section" && layout) {
+            editResume(() => {
+                section.layout = layout;
+            });
+            document
+                .querySelector<HTMLElement>('[data-option="sectionLayout"]')
+                ?.focus();
+        }
         return;
     }
     if (option === "relocationMode") {

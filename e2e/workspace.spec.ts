@@ -67,7 +67,7 @@ test("creates a blank CV, manages sections and switches interface language", asy
     await page.getByRole("button", { name: "Add section", exact: true }).click();
     await page.getByRole("button", { name: "Projects", exact: true }).click();
     await page.getByRole("button", { name: "Add entry", exact: true }).click();
-    await page.getByLabel("Title", { exact: true }).fill("Meine Website");
+    await page.getByLabel("Project name", { exact: true }).fill("Meine Website");
     await expect(page.locator("#sheetwrap")).toContainText("Meine Website");
     await page.getByRole("button", { name: "Manage sections" }).click();
     await page.locator(".listrow").last().getByLabel("Move up").click();

@@ -1,3 +1,4 @@
+import { languageEntry, proficiencyLevels } from "./section-fields";
 import { t } from "./locale";
 import {
     availability,
@@ -50,6 +51,9 @@ function translatableFields(copy: Resume, target: Language) {
             add(section, "name");
         }
         for (const entry of section.entries) {
+            if (section.kind === "Languages") {
+                Object.assign(entry, languageEntry(entry));
+            }
             add(entry, "details");
             if (
                 section.kind === "Experience" &&
@@ -71,7 +75,16 @@ function translatableFields(copy: Resume, target: Language) {
             ) {
                 add(entry, "title");
             }
-            if (
+            const native =
+                section.kind === "Languages" &&
+                localizedChoice(entry.subtitle, ["Native language"], target);
+            if (native) {
+                entry.subtitle = native;
+            } else if (
+                !(
+                    section.kind === "Languages" &&
+                    proficiencyLevels.some((level) => level === entry.subtitle)
+                ) &&
                 ![
                     "Experience",
                     "Education",

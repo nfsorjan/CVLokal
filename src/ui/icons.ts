@@ -1,4 +1,7 @@
 import {
+    Award,
+    HandHeart,
+    GitFork,
     Sun,
     Moon,
     UserRound,
@@ -57,6 +60,9 @@ import {
 } from "lucide";
 
 const icons = {
+    award: Award,
+    volunteer: HandHeart,
+    repository: GitFork,
     sun: Sun,
     moon: Moon,
     user: UserRound,
@@ -123,6 +129,13 @@ export const kindIcon = (k: string): Icon =>
         Skills: "skills",
         Languages: "language",
         Projects: "folder",
+        Certifications: "shield",
+        Awards: "award",
+        Publications: "book",
+        Volunteering: "volunteer",
+        "Commercial projects": "work",
+        "Open-source projects": "repository",
+        "Custom section": "edit",
     })[k] as Icon) || "layers";
 function svgAttributes(attributes: Record<string, string | number | undefined>) {
     return Object.entries(attributes)

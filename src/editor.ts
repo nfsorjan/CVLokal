@@ -20,7 +20,7 @@ export function editor(resume: Resume, selected: string, design: boolean) {
         content = designEditor(resume);
     } else if (section) {
         title = sectionHeading(section, resume.language);
-        description = t("Edit the content shown in this section.");
+        description = "";
         icon = kindIcon(section.kind);
         content = sectionEditor(section, resume.language);
     } else {
@@ -41,7 +41,7 @@ export function editor(resume: Resume, selected: string, design: boolean) {
             <div class="section-symbol">${iconMarkup(icon)}</div>
             <div>
                 <h2>${escapeHTML(title)}</h2>
-                <p>${escapeHTML(description)}</p>
+                ${description ? `<p>${escapeHTML(description)}</p>` : ""}
             </div>
         </div>
         ${content} ${next}

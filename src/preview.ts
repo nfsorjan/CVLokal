@@ -1,3 +1,4 @@
+import { languageEntry, textLayout } from "./section-fields";
 import { availability, localizedChoice } from "./translator/structured-fields";
 import { relocationLine } from "./relocation";
 import { type Resume, type Section, safeURL } from "./domain";
@@ -48,18 +49,60 @@ function renderEntry(entry: Section["entries"][number], resume: Resume) {
 }
 
 function sectionHTML(section: Section, resume: Resume) {
-    const rows = section.entries.filter(
-        (entry) => entry.title || entry.details || entry.subtitle
-    );
-    if (!section.visible || !rows.length) {
+    if (!section.visible) {
         return "";
     }
-    const content =
-        section.kind === "Skills"
-            ? '<div class="skills">' +
-              rows.map((entry) => `<span>${escapeHTML(entry.title)}</span>`).join("") +
-              "</div>"
-            : rows.map((entry) => renderEntry(entry, resume)).join("");
+    const layout = textLayout(section);
+    const rows = section.entries.filter((entry) =>
+        layout
+            ? entry.details.trim()
+            : entry.title ||
+              entry.subtitle ||
+              entry.details ||
+              entry.url ||
+              entry.start ||
+              entry.end ||
+              entry.ongoing
+    );
+    if (!rows.length) {
+        return "";
+    }
+
+    let content: string;
+    if (layout === "Bullet list") {
+        content = `<ul class="custom-list">${rows.map((entry) => `<li>${escapeHTML(entry.details)}</li>`).join("")}</ul>`;
+    } else if (layout === "Paragraphs") {
+        content = rows
+            .map(
+                (entry) =>
+                    `<p class="custom-paragraph">${escapeHTML(entry.details)}</p>`
+            )
+            .join("");
+    } else if (
+        section.kind === "Skills" &&
+        rows.every(
+            (entry) =>
+                !entry.subtitle &&
+                !entry.details &&
+                !entry.url &&
+                !entry.start &&
+                !entry.end &&
+                !entry.ongoing
+        )
+    ) {
+        content = `<div class="skills">${rows.map((entry) => `<span>${escapeHTML(entry.title)}</span>`).join("")}</div>`;
+    } else {
+        content = rows
+            .map((original) => {
+                if (section.kind !== "Languages") {
+                    return renderEntry(original, resume);
+                }
+                const entry = languageEntry(original);
+                const label = [entry.title, entry.subtitle].filter(Boolean).join(" · ");
+                return renderEntry({ ...entry, title: label, subtitle: "" }, resume);
+            })
+            .join("");
+    }
     return /* HTML */ `
         <section class="cvsection">
             <h3>${escapeHTML(sectionHeading(section, resume.language))}</h3>

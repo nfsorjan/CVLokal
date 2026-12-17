@@ -38,7 +38,10 @@ const entry = z.object({
     url: short,
 });
 
+export const customLayouts = ["Detailed entries", "Paragraphs", "Bullet list"] as const;
+
 const section = z.object({
+    layout: z.enum(customLayouts).optional(),
     id,
     kind: z.enum(kinds),
     name: short,
