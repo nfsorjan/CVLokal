@@ -54,3 +54,22 @@ export function changeZoom(delta: number) {
     zoom = Math.min(160, Math.max(50, zoom + delta));
     scalePreview();
 }
+
+// Measure the rendered entries, so the decision follows font size, column width and paper height.
+window.addEventListener("beforeprint", () => {
+    const paper = document.querySelector<HTMLElement>(
+        '#sheetwrap [data-pagination="Balanced"]'
+    );
+    if (!paper) {
+        return;
+    }
+    const style = getComputedStyle(paper);
+    const height = parseFloat(style.getPropertyValue("--ph"));
+    const margin = parseFloat(style.getPropertyValue("--docmargin"));
+    const pageHeight = ((height - 2 * margin) * 96) / 25.4;
+    for (const entry of paper.querySelectorAll<HTMLElement>(
+        ".cventry, .custom-paragraph, .custom-list li"
+    )) {
+        entry.classList.toggle("allow-split", entry.offsetHeight > pageHeight / 3);
+    }
+});

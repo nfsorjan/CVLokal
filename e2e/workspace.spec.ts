@@ -22,6 +22,9 @@ test("edits, templates, local saves, backups and offline reload under the reposi
             [...url.searchParams.keys()].some((k) => k !== "__WB_REVISION__") ||
             !req.url().startsWith("http://127.0.0.1:4173/CVLokal/") ||
             req.method() !== "GET" ||
+            req.postData() !== null ||
+            JSON.stringify(req.headers()).includes("privacy-probe-4817") ||
+            req.url().includes("privacy-probe-4817") ||
             req.url().includes("Nov%C3%A1")
         ) {
             unexpected.push(req.method() + " " + req.url());
@@ -29,6 +32,9 @@ test("edits, templates, local saves, backups and offline reload under the reposi
     });
     await page.goto("./#editor");
     await page.getByLabel("First name", { exact: true }).fill("Nová");
+    await page
+        .getByLabel("Email address", { exact: true })
+        .fill("privacy-probe-4817@example.org");
     await expect(page.locator("#sheetwrap h2")).toHaveText("Nová Morgan");
     await page.getByRole("button", { name: "Design", exact: true }).click();
     await page.getByRole("button", { name: "ATS Classic", exact: true }).click();

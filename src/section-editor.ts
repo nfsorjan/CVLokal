@@ -65,7 +65,7 @@ function entryFields(section: Section, original: Entry, index: number) {
         .join("");
 }
 
-export function sectionEditor(section: Section, language: string) {
+export function sectionEditor(section: Section, language: string, manual: boolean) {
     const headingField = field(
         "Section heading",
         "s.name",
@@ -78,6 +78,7 @@ export function sectionEditor(section: Section, language: string) {
     return /* HTML */ `
         <div class="fields">${headingField}</div>
         ${checked("Show in CV", "s.visible", section.visible)}
+        ${manual ? checked("Start section on a new page", "s.pageBreakBefore", !!section.pageBreakBefore) : ""}
         ${section.kind === "Custom section" ? select("Entry layout", "sectionLayout", customLayouts, section.layout ?? "Detailed entries") : ""}
         ${textLayout(section) ? `<p>${t("Each entry uses its description. Switch to detailed entries to see all fields.")}</p>` : ""}
         ${section.kind === "Languages" ? `<datalist id="language-levels">${[...proficiencyLevels, t("Native language", language)].map((level) => `<option value="${escapeHTML(level)}"></option>`).join("")}</datalist>` : ""}
@@ -96,6 +97,7 @@ export function sectionEditor(section: Section, language: string) {
                             </div>
                         </div>
                         <div class="fields">${entryFields(section, entry, index)}</div>
+                        ${manual ? checked("Start entry on a new page", "e." + index + ".pageBreakBefore", !!entry.pageBreakBefore) : ""}
                     </div>
                 `
             )

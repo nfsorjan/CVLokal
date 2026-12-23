@@ -83,3 +83,16 @@ test("a Swiss driving licence label can be translated back into Czech", async ()
     );
     expect(czech).toBe("řidičský průkaz");
 });
+
+test("model-added spaced periods collapse without changing protected links or ellipses", async () => {
+    const fields = [
+        cvTerminology(
+            sampleResume(),
+            "de-AT"
+        )("See https://example.org/a...b for details."),
+    ];
+    const [result] = await translateWithTerms(fields, "de-AT", async () => [
+        "Siehe CVLTERM0END für Details. . Mehr folgt...",
+    ]);
+    expect(result).toBe("Siehe https://example.org/a...b für Details. Mehr folgt...");
+});

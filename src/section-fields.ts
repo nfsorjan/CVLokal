@@ -11,7 +11,7 @@ export function languageEntry(entry: Entry): Entry {
     return entry;
 }
 
-export type FieldKey = Exclude<keyof Entry, "id">;
+export type FieldKey = Exclude<keyof Entry, "id" | "pageBreakBefore">;
 type Labels = Partial<Record<FieldKey, string>>;
 const duration = { start: "Start", end: "End", ongoing: "Ongoing" };
 const project = {

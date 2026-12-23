@@ -1,6 +1,14 @@
 import type { Language } from "../languages";
 import { regionalProse, type TextPart } from "./terminology";
 
+// Only normalize isolated, spaced full stops introduced by the model.
+function translatedProse(text: string, target: Language) {
+    return regionalProse(text, target).replace(
+        /(?<!\.)\.(?:[ \t]+\.(?!\.))+(?=\s|$)/g,
+        "."
+    );
+}
+
 // Keep full sentences together when the model carries the placeholders through.
 // If it drops or duplicates one, translate only the surrounding prose on retry.
 export async function translateWithTerms(
@@ -45,7 +53,7 @@ export async function translateWithTerms(
                 new Set(indices).size === fixed.length &&
                 indices.every((i) => i < fixed.length)
             ) {
-                return regionalProse(result, target).replace(
+                return translatedProse(result, target).replace(
                     placeholder,
                     (_, i: string) => fixed[Number(i)]
                 );
@@ -60,7 +68,7 @@ export async function translateWithTerms(
     const fragments = [...fallback];
     const replacements = fragments.length ? await translate(fragments) : [];
     const byText = new Map(
-        fragments.map((s, i) => [s, regionalProse(replacements[i], target)])
+        fragments.map((s, i) => [s, translatedProse(replacements[i], target)])
     );
     return results.map(
         (result, index) =>

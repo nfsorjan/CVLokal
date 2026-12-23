@@ -50,11 +50,11 @@ function renderEntry(entry: Section["entries"][number], resume: Resume) {
                     `<tr><td class="entry-line">${escapeHTML(line) || "<br>"}</td></tr>`
             )
             .join("");
-        return `<table role="presentation" class="cventry entry-table"><thead><tr><td>${heading}</td></tr></thead>
+        return `<table role="presentation" class="cventry entry-table ${entry.pageBreakBefore ? "page-break" : ""}"><thead><tr><td>${heading}</td></tr></thead>
             <tbody>${paragraphs}${link ? `<tr><td>${link}</td></tr>` : ""}</tbody></table>`;
     }
     const details = entry.details ? `<p>${escapeHTML(entry.details)}</p>` : "";
-    return `<div class="cventry">${heading}${details}${link}</div>`;
+    return `<div class="cventry ${entry.pageBreakBefore ? "page-break" : ""}">${heading}${details}${link}</div>`;
 }
 
 function sectionHTML(section: Section, resume: Resume) {
@@ -79,16 +79,20 @@ function sectionHTML(section: Section, resume: Resume) {
 
     let content: string;
     if (layout === "Bullet list") {
-        content = `<ul class="custom-list">${rows.map((entry) => `<li>${escapeHTML(entry.details)}</li>`).join("")}</ul>`;
+        content = `<ul class="custom-list">${rows.map((entry) => `<li class="${entry.pageBreakBefore ? "page-break" : ""}">${escapeHTML(entry.details)}</li>`).join("")}</ul>`;
     } else if (layout === "Paragraphs") {
         content = rows
             .map(
                 (entry) =>
-                    `<p class="custom-paragraph">${escapeHTML(entry.details)}</p>`
+                    `<p class="custom-paragraph ${entry.pageBreakBefore ? "page-break" : ""}">${escapeHTML(entry.details)}</p>`
             )
             .join("");
     } else if (
         section.kind === "Skills" &&
+        !(
+            resume.design.pagination === "Manual" &&
+            rows.some((entry) => entry.pageBreakBefore)
+        ) &&
         rows.every(
             (entry) =>
                 !entry.subtitle &&
@@ -113,7 +117,9 @@ function sectionHTML(section: Section, resume: Resume) {
             .join("");
     }
     return /* HTML */ `
-        <section class="cvsection">
+        <section
+            class="cvsection ${section.pageBreakBefore || rows[0].pageBreakBefore ? "page-break" : ""}"
+        >
             <h3>${escapeHTML(sectionHeading(section, resume.language))}</h3>
             ${content}
         </section>
@@ -149,6 +155,7 @@ export function paper(resume: Resume) {
     ].join(";");
     return /* HTML */ `
         <article
+            data-pagination="${design.pagination ?? "Keep entries together"}"
             lang="${resume.language}"
             class="paper dates-${design.dateAlign} cols-${design.columns} ${design.template.toLowerCase().replace(" ", "-")} ${design.lines ? "" : "nolines"}"
             style="${paperStyle}"

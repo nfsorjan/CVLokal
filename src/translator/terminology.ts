@@ -7,6 +7,18 @@ export interface TextPart {
 }
 
 const glossary = [
+    [
+        "participation in backend migrations",
+        "podíl na migracích backendu",
+        "Mitwirkung an Backend-Migrationen",
+    ],
+    ["co-founding", "spoluzaložení", "Mitgründung"],
+    [
+        "school-leaving qualification in information technology",
+        "maturita z informačních technologií",
+        "Matura mit Schwerpunkt Informationstechnologie",
+    ],
+    ["Application Engineering", "aplikační inženýrství", "Application Engineering"],
     ["IT graduate", "absolvent oboru informačních technologií", "IT-Absolvent"],
     [
         "Web Developer – freelance project",
@@ -190,8 +202,10 @@ export function cvTerminology(resume: Resume, target: Language) {
         add(name, "");
     }
     const words = [...terms.keys()].sort((a, b) => b.length - a.length).map(literal);
+    const cambridgeScore = /certifikát Cambridge (\d+) bod(?:ů|y)?/iu;
     const token = new RegExp(
         [
+            ...(resume.language === "cs" ? [cambridgeScore.source] : []),
             String.raw`(?:https?://|www\.)[^\s<>"']+|[\w.+-]+@[\w.-]+\.[a-z]{2,}`,
             "(?<![\\p{L}\\p{N}_])(?:" + words.join("|") + ")(?![\\p{L}\\p{N}_])",
             String.raw`(?:[\p{L}\d-]+\.)+[a-z]{2,}(?:/[^\s<>"']*)?`,
@@ -210,8 +224,18 @@ export function cvTerminology(resume: Resume, target: Language) {
             if (index > start) {
                 parts.push({ text: text.slice(start, index), fixed: false });
             }
-            const value = match[0];
-            parts.push({ text: terms.get(value.toLowerCase()) || value, fixed: true });
+            // Sentence punctuation after an inline URL belongs to the surrounding prose.
+            const value =
+                /^(?:https?:\/\/|www\.)/iu.test(match[0]) &&
+                !terms.has(match[0].toLowerCase())
+                    ? match[0].replace(/[.,;:!?]+$/u, "")
+                    : match[0];
+            const score = resume.language === "cs" ? cambridgeScore.exec(value) : null;
+            const translated =
+                score && target !== "cs"
+                    ? `Cambridge English – ${score[1]} ${target === "en" ? "points" : "Punkte"}`
+                    : terms.get(value.toLowerCase()) || value;
+            parts.push({ text: translated, fixed: true });
             start = index + value.length;
         }
         if (start < text.length) {

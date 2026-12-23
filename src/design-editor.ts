@@ -1,3 +1,4 @@
+import { paginationModes } from "./domain/schema";
 import { templates, type Resume } from "./domain";
 import { actionButton, escapeHTML, iconMarkup } from "./ui";
 import { select, checked } from "./form-controls";
@@ -34,6 +35,7 @@ export function designEditor(resume: Resume) {
             ${select("Font size", "size", [9, 10, 11, 12, 13], design.size)}
             ${select("Margins (mm)", "margin", [10, 12, 15, 20, 25], design.margin)}
             ${select("Spacing", "spacing", [1.2, 1.45, 1.6, 1.8], design.spacing)}
+            ${select("Pagination", "pagination", paginationModes, design.pagination ?? "Keep entries together")}
             ${select("Page size", "page", ["A4", "Letter"], design.page)}
             ${select("Header alignment", "align", ["left", "center"], design.align)}
             ${select("Section spacing", "gap", [6, 12, 18, 22], design.gap)}

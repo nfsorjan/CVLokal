@@ -21,7 +21,11 @@ export function parseBackup(raw: string): Resume[] {
                     ? {
                           ...resume,
                           version: 1,
-                          design: { ...defaults, ...(resume.design as object) },
+                          design: {
+                              ...defaults,
+                              pagination: "Keep entries together",
+                              ...(resume.design as object),
+                          },
                       }
                     : resume
             )

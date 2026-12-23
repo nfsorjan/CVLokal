@@ -28,6 +28,7 @@ const short = z.string().max(500);
 const long = z.string().max(30000);
 const id = z.uuid();
 const entry = z.object({
+    pageBreakBefore: z.boolean().optional(),
     id,
     title: short,
     subtitle: short,
@@ -41,6 +42,7 @@ const entry = z.object({
 export const customLayouts = ["Detailed entries", "Paragraphs", "Bullet list"] as const;
 
 const section = z.object({
+    pageBreakBefore: z.boolean().optional(),
     layout: z.enum(customLayouts).optional(),
     id,
     kind: z.enum(kinds),
@@ -66,6 +68,13 @@ const personal = z.object({
         .regex(/^(?:data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/=]+)?$/),
 });
 
+export const paginationModes = [
+    "Compact",
+    "Balanced",
+    "Keep entries together",
+    "Manual",
+] as const;
+
 export const defaults = {
     template: "Alpine",
     accent: "#51458c",
@@ -73,6 +82,7 @@ export const defaults = {
     size: 10,
     spacing: 1.45,
     margin: 15,
+    pagination: "Balanced",
     pageNumbers: false,
     page: "A4",
     align: "left",
@@ -90,6 +100,7 @@ const design = z.object({
     font: z.enum(["Lora", "DM Sans", "Georgia"]),
     size: z.number().min(9).max(13),
     spacing: z.number().min(1.2).max(1.8),
+    pagination: z.enum(paginationModes).default("Keep entries together"),
     pageNumbers: z.boolean().default(false),
     margin: z.number().min(10).max(25),
     page: z.enum(["A4", "Letter"]),

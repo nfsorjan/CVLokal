@@ -65,8 +65,29 @@
     .employer {
         break-after: avoid;
     }
+    .cventry > :last-child {
+        break-after: auto;
+    }
     .cventry {
         break-inside: avoid;
+    }
+    .paper[data-pagination] :is(.custom-paragraph, .custom-list li) {
+        break-inside: avoid;
+    }
+    .paper:is([data-pagination="Compact"], [data-pagination="Manual"])
+        :is(.cventry, .custom-paragraph, .custom-list li),
+    .paper[data-pagination="Balanced"] .allow-split {
+        break-inside: auto;
+    }
+    .paper:not([data-pagination="Keep entries together"]) .cvsection {
+        break-inside: auto;
+    }
+    .paper[data-pagination="Manual"] .page-break {
+        break-before: page;
+    }
+    .paper[data-pagination="Manual"] .cvsection > h3 + .page-break,
+    .paper[data-pagination="Manual"] .custom-list > li:first-child {
+        break-before: auto;
     }
     .entry-table thead {
         display: table-header-group;

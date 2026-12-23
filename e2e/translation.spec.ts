@@ -185,7 +185,7 @@ test("a Czech CV exports German labels, roles and technology names", async ({
             "Meridian – nezávislý mezinárodní komunitní projekt",
             "2023",
             "současnost",
-            "Technologie: Docker Compose, Java a Spring Boot."
+            "Spoluzaložení a dlouhodobý rozvoj projektu. Podíl na migracích backendu mezi technologiemi Go a Java/Spring Boot. Technologie: Docker Compose, Java a Spring Boot."
         ),
     ];
     const clients = newSection("Commercial projects");
@@ -195,16 +195,24 @@ test("a Czech CV exports German labels, roles and technology names", async ({
     const languages = newSection("Languages");
     languages.entries = [
         newEntry("English", "C1", "", "", "Aktivně se učím"),
+        newEntry("English", "C1", "", "", "Certifikát Cambridge 193 bodů"),
         newEntry("Čeština", "C2", "", "", "Rodilý mluvčí"),
     ];
     const education = newSection("Education");
     education.entries = [
-        newEntry("IT", "Test Institut", "", "", "Odmaturoval s vyznamenáním"),
+        newEntry(
+            "Maturita z Informačních Technologií",
+            "Test Institut",
+            "",
+            "",
+            "Odmaturoval s vyznamenáním"
+        ),
     ];
     source.sections = [projects, clients, languages, education];
     source.personal.relocationMode = "places";
     source.personal.relocation = "Horní Rakousko";
-    source.personal.headline = "Realizace komerčních webových zakázek";
+    source.personal.headline =
+        "Realizace komerčních webových zakázek. Zajímám se o aplikační inženýrství.";
     await page.goto("./#home");
     const chosen = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: "Import CV or backup" }).click();
@@ -241,7 +249,13 @@ test("a Czech CV exports German labels, roles and technology names", async ({
         "Abschluss mit Auszeichnung",
         "Umzugsbereit nach Oberösterreich",
         "Kundenprojekten im Bereich Webentwicklung",
+        "Mitwirkung an Backend-Migrationen",
+        "Mitgründung",
+        "Matura mit Schwerpunkt Informationstechnologie",
+        "Application Engineering",
+        "Cambridge English – 193 Punkte",
     ]) {
         await expect(paper).toContainText(phrase);
     }
+    await expect(paper).not.toContainText(/Migräne|gemeinsame Fokussierung|\. \./);
 });

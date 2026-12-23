@@ -22,7 +22,11 @@ export function editor(resume: Resume, selected: string, design: boolean) {
         title = sectionHeading(section, resume.language);
         description = "";
         icon = kindIcon(section.kind);
-        content = sectionEditor(section, resume.language);
+        content = sectionEditor(
+            section,
+            resume.language,
+            resume.design.pagination === "Manual"
+        );
     } else {
         title = t("Personal details");
         description = t("Your name, professional title, and contact information.");
