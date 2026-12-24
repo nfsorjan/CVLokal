@@ -100,7 +100,7 @@ const design = z.object({
     font: z.enum(["Lora", "DM Sans", "Georgia"]),
     size: z.number().min(9).max(13),
     spacing: z.number().min(1.2).max(1.8),
-    pagination: z.enum(paginationModes).default("Keep entries together"),
+    pagination: z.enum(paginationModes).default("Balanced"),
     pageNumbers: z.boolean().default(false),
     margin: z.number().min(10).max(25),
     page: z.enum(["A4", "Letter"]),

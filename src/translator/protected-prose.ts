@@ -11,7 +11,7 @@ function translatedProse(text: string, target: Language) {
 
 // Keep full sentences together when the model carries the placeholders through.
 // If it drops or duplicates one, translate only the surrounding prose on retry.
-export async function translateWithTerms(
+async function translateSegments(
     fields: TextPart[][],
     target: Language,
     translate: (items: string[]) => Promise<string[]>
@@ -83,5 +83,57 @@ export async function translateWithTerms(
                     );
                 })
                 .join("")
+    );
+}
+
+// Keep list formatting and line endings outside the model. A literal double dash in a
+// command, range or identifier stays part of the text.
+export async function translateWithTerms(
+    fields: TextPart[][],
+    target: Language,
+    translate: (items: string[]) => Promise<string[]>
+) {
+    const segments: TextPart[][] = [];
+    const plans = fields.map((parts) => {
+        const lines: { prefix: string; ending: string; index: number }[] = [];
+        let line: TextPart[] = [];
+        function finish(ending: string) {
+            const first = line[0];
+            const prefix =
+                first && !first.fixed
+                    ? (/^([ \t]*[-–—•][ \t]+)/u.exec(first.text)?.[0] ?? "")
+                    : "";
+            if (prefix) {
+                line[0] = { ...first, text: first.text.slice(prefix.length) };
+            }
+            lines.push({ prefix, ending, index: segments.push(line) - 1 });
+            line = [];
+        }
+        for (const part of parts) {
+            if (part.fixed) {
+                line.push(part);
+                continue;
+            }
+            for (const chunk of part.text.split(/(\r\n|\r|\n)/)) {
+                if (/^[\r\n]/.test(chunk)) {
+                    finish(chunk);
+                } else if (chunk) {
+                    line.push({ ...part, text: chunk });
+                }
+            }
+        }
+        finish("");
+        return lines;
+    });
+    const output = await translateSegments(segments, target, translate);
+    return plans.map((lines) =>
+        lines
+            .map(({ prefix, ending, index }) => {
+                const text = prefix
+                    ? output[index].replace(/^(?:[-–—•][ \t]+)+/u, "")
+                    : output[index];
+                return prefix + text + ending;
+            })
+            .join("")
     );
 }

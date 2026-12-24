@@ -96,3 +96,25 @@ test("model-added spaced periods collapse without changing protected links or el
     ]);
     expect(result).toBe("Siehe https://example.org/a...b für Details. Mehr folgt...");
 });
+
+test("list translation preserves source markers and line endings around user-reviewed wording", async () => {
+    const resume = sampleResume();
+    resume.language = "cs";
+    const term = { source: "komunitní projekty", target: "Community-Projekte" };
+    const parts = cvTerminology(resume, "de-AT", [term])(
+        "  - Spravuji komunitní projekty.\r\n• Používám --help."
+    );
+    const [result] = await translateWithTerms([parts], "de-AT", async (lines) =>
+        lines.map((line) => {
+            if (line.includes("CVLTERM")) {
+                expect(line).toBe("Spravuji CVLTERM0END.");
+                return "- Ich betreue CVLTERM0END.";
+            }
+            expect(line).toBe("Používám --help.");
+            return "Ich verwende --help.";
+        })
+    );
+    expect(result).toBe(
+        "  - Ich betreue Community-Projekte.\r\n• Ich verwende --help."
+    );
+});

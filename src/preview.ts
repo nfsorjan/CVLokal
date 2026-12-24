@@ -155,7 +155,7 @@ export function paper(resume: Resume) {
     ].join(";");
     return /* HTML */ `
         <article
-            data-pagination="${design.pagination ?? "Keep entries together"}"
+            data-pagination="${design.pagination ?? "Balanced"}"
             lang="${resume.language}"
             class="paper dates-${design.dateAlign} cols-${design.columns} ${design.template.toLowerCase().replace(" ", "-")} ${design.lines ? "" : "nolines"}"
             style="${paperStyle}"

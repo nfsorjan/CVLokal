@@ -89,6 +89,14 @@
     .paper[data-pagination="Manual"] .custom-list > li:first-child {
         break-before: auto;
     }
+    .paper .continued-entry {
+        break-before: page;
+        break-inside: auto;
+        margin-top: 0;
+    }
+    .continuation-label {
+        font-weight: normal;
+    }
     .entry-table thead {
         display: table-header-group;
         break-inside: avoid;
@@ -106,4 +114,40 @@
 }
 .field input[aria-invalid="true"] {
     border-color: #b45668;
+}
+
+.print-probe {
+    .cvhead {
+        padding: 6mm;
+        break-inside: avoid;
+    }
+    .cvbody {
+        padding: 0;
+    }
+    .cvsection h3,
+    .cvrow,
+    .employer {
+        break-after: avoid;
+    }
+    .cventry > :last-child {
+        break-after: auto;
+    }
+    .cventry {
+        break-inside: avoid;
+    }
+    &[data-pagination="Compact"] .cventry,
+    &[data-pagination="Manual"] .cventry,
+    &[data-pagination="Balanced"] .allow-split {
+        break-inside: auto;
+    }
+    &[data-pagination="Manual"] .page-break {
+        break-before: column;
+    }
+    &[data-pagination="Manual"] .cvsection > h3 + .page-break {
+        break-before: auto;
+    }
+    p {
+        widows: 3;
+        orphans: 3;
+    }
 }

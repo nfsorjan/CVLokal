@@ -23,7 +23,6 @@ export function parseBackup(raw: string): Resume[] {
                           version: 1,
                           design: {
                               ...defaults,
-                              pagination: "Keep entries together",
                               ...(resume.design as object),
                           },
                       }

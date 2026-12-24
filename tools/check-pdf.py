@@ -28,6 +28,8 @@ if args.project:
         project_pages = [page for page in parsed if "Milestone" in page]
         assert len(project_pages) >= 2
         assert all(args.project in page for page in project_pages)
+        assert "(continued)" not in project_pages[0]
+        assert all("(continued)" in page for page in project_pages[1:])
         for index, page in enumerate(parsed, 1):
             assert f"{index} / {len(parsed)}" in page
         milestones = re.findall(r"Milestone\s+(\d+)", "\n".join(parsed))

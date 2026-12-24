@@ -1,3 +1,4 @@
+import { markContinuations } from "./print-continuations";
 import type { Resume } from "./domain";
 import { paper } from "./preview";
 import { requireElement } from "./ui";
@@ -56,20 +57,30 @@ export function changeZoom(delta: number) {
 }
 
 // Measure the rendered entries, so the decision follows font size, column width and paper height.
+let restorePreview: (() => void) | undefined;
 window.addEventListener("beforeprint", () => {
-    const paper = document.querySelector<HTMLElement>(
-        '#sheetwrap [data-pagination="Balanced"]'
-    );
-    if (!paper) {
+    restorePreview?.();
+    const original = document.querySelector<HTMLElement>("#sheetwrap .paper");
+    if (!original) {
         return;
     }
+    const paper = original.cloneNode(true) as HTMLElement;
+    original.replaceWith(paper);
+    restorePreview = () => {
+        paper.replaceWith(original);
+        restorePreview = undefined;
+    };
     const style = getComputedStyle(paper);
     const height = parseFloat(style.getPropertyValue("--ph"));
     const margin = parseFloat(style.getPropertyValue("--docmargin"));
     const pageHeight = ((height - 2 * margin) * 96) / 25.4;
-    for (const entry of paper.querySelectorAll<HTMLElement>(
-        ".cventry, .custom-paragraph, .custom-list li"
-    )) {
-        entry.classList.toggle("allow-split", entry.offsetHeight > pageHeight / 3);
+    if (paper.dataset.pagination === "Balanced") {
+        for (const entry of paper.querySelectorAll<HTMLElement>(
+            ".cventry, .custom-paragraph, .custom-list li"
+        )) {
+            entry.classList.toggle("allow-split", entry.offsetHeight > pageHeight / 3);
+        }
     }
+    markContinuations(paper, pageHeight);
 });
+window.addEventListener("afterprint", () => restorePreview?.());

@@ -7,6 +7,7 @@ test("print strategies use the remaining space and respect a manual entry break"
     page,
 }, info) => {
     const resume = sampleResume();
+    resume.language = "de-AT";
     const profile = newSection("Profile");
     profile.entries = [
         newEntry("", "", "", "", Array(23).fill("Earlier experience").join("\n")),
@@ -39,7 +40,7 @@ test("print strategies use the remaining space and respect a manual entry break"
     for (const mode of ["Compact", "Balanced", "Keep entries together", "Manual"]) {
         await page.getByLabel("Pagination").selectOption(mode);
         if (mode === "Manual") {
-            await page.locator(".sectionlink").filter({ hasText: "Projects" }).click();
+            await page.locator(".sectionlink").filter({ hasText: "Projekte" }).click();
             await page.getByLabel("Start entry on a new page").last().check();
         }
         const file = info.outputPath(mode + ".pdf");
@@ -61,6 +62,10 @@ test("print strategies use the remaining space and respect a manual entry break"
         }
         expect(pages[1]).toContain("Project Meridian");
         expect(pages[1]).toContain("Milestone 30");
+        expect(pages[0]).not.toContain("(Fortsetzung)");
+        expect(pages[1].includes("(Fortsetzung)")).toBe(
+            ["Compact", "Balanced"].includes(mode)
+        );
         expect(pages[0].includes("Milestone 1")).toBe(
             ["Compact", "Balanced"].includes(mode)
         );
