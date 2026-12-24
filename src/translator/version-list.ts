@@ -1,3 +1,4 @@
+import { optionsPanel } from "./options";
 import type { Resume } from "../domain";
 import { names, flag, locales } from "../languages";
 import { t } from "../locale";
@@ -52,6 +53,16 @@ export function versionList(source: Resume, versions: Resume[]) {
                         .join("")}
                 </div>
             </fieldset>
+            ${locales
+                .filter((language) => language !== source.language)
+                .map((language) =>
+                    optionsPanel(
+                        language,
+                        versions.find((version) => version.language === language)
+                            ?.translationOptions
+                    )
+                )
+                .join("")}
             <p>
                 ${t("Translations run on this device. Editing a translated CV pauses its live updates.")}
             </p>

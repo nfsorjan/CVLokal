@@ -1,3 +1,4 @@
+import type { TranslationOptions } from "./domain";
 import { translateWithTerms } from "./translator/protected-prose";
 import type { Language } from "./languages";
 import { cvTerminology } from "./translator/terminology";
@@ -18,10 +19,11 @@ export async function translateLocally(
     to: Language,
     signal: AbortSignal,
     allowDownload: boolean,
-    progress: (msg: string) => void
+    progress: (msg: string) => void,
+    options: TranslationOptions
 ) {
     const pairs = route(source.language, to);
-    const fields = text.map(cvTerminology(source, to));
+    const fields = text.map(cvTerminology(source, to, options.terms));
     signal.throwIfAborted();
     if (
         !pairs.length ||
@@ -47,6 +49,10 @@ export async function translateLocally(
                 model: p.model,
                 shortlist: p.lex,
                 vocabs: [p.vocab],
+                config:
+                    options.mode === "thorough"
+                        ? { "beam-size": 4, "skip-cost": false }
+                        : undefined,
             });
         }
         return await translateWithTerms(fields, to, async (text) => {

@@ -1,5 +1,5 @@
 import type { Language } from "../languages";
-import type { Resume } from "../domain";
+import type { Resume, TranslationOptions } from "../domain";
 
 export interface TextPart {
     text: string;
@@ -111,7 +111,11 @@ export function regionalProse(text: string, target: Language) {
         : text.replace(/\bJänner\b/g, "Januar");
 }
 
-export function cvTerminology(resume: Resume, target: Language) {
+export function cvTerminology(
+    resume: Resume,
+    target: Language,
+    custom: TranslationOptions["terms"] = []
+) {
     const terms = new Map<string, string>();
     const add = (key: string, value: string) => {
         if (key.trim()) {
@@ -143,6 +147,10 @@ export function cvTerminology(resume: Resume, target: Language) {
     }
     for (const name of technologies) {
         add(name, name);
+    }
+
+    for (const term of custom) {
+        add(term.source, term.target);
     }
 
     // Empty values mark verbatim spans. Keep the spelling used in the original CV.

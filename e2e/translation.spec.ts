@@ -55,6 +55,28 @@ test("real language packs generate, sync and protect edited CVs offline", async 
     await expect(page.locator("#sheetwrap .cvrole")).not.toHaveText("Product Designer");
     await expect(page.locator("#sheetwrap")).toContainText("Forma Studio");
     await context.setOffline(true);
+    const downloadsBeforeSwitch = requests.length;
+    await versions.click();
+    await page.locator('input[value="de-AT"]').check();
+    const settings = page.locator('[data-options="de-AT"]');
+    await settings.getByLabel("Translation mode").selectOption("thorough");
+    await settings.getByText("Custom terminology").click();
+    const glossary = settings.getByRole("textbox");
+    await glossary.fill("Product Designer");
+    await page.locator("#generate").click();
+    await expect(page.locator("#translation-status")).toContainText(
+        "Check glossary line"
+    );
+    await glossary.fill("Product Designer = Fachkraft für Produktdesign");
+    await page.locator("#generate").click();
+    await expect(page.locator("#translation-status")).toContainText("Versions ready", {
+        timeout: 30000,
+    });
+    await page.locator("dialog .itemtitle").filter({ hasText: "Österreich" }).click();
+    await expect(page.locator("#sheetwrap .cvrole")).toHaveText(
+        "Fachkraft für Produktdesign"
+    );
+    expect(requests.length).toBe(downloadsBeforeSwitch);
     await versions.click();
     await page.locator("dialog .itemtitle").filter({ hasText: "Original" }).click();
     await page.getByLabel("First name", { exact: true }).fill("Marta");
@@ -68,6 +90,13 @@ test("real language packs generate, sync and protect edited CVs offline", async 
             { timeout: 60000 }
         )
         .toBe(3);
+    const stored = await page.evaluate(readSavedCVs);
+    const german = stored.find((record) => record.language === "de-AT")!;
+    expect(german.translationOptions?.mode).toBe("thorough");
+    expect(german.personal.headline).toBe("Fachkraft für Produktdesign");
+    expect(
+        stored.find((record) => record.language === "cs")?.translationOptions?.mode
+    ).toBe("fast");
     await versions.click();
     await page.locator("dialog .itemtitle").filter({ hasText: "Čeština" }).click();
     await page
@@ -228,6 +257,10 @@ test("a Czech CV exports German labels, roles and technology names", async ({
     );
     await page.locator(".sidebtn[data-action=variant]").click();
     await page.locator('input[value="de-AT"]').check();
+    await page
+        .locator('[data-options="de-AT"]')
+        .getByLabel("Translation mode")
+        .selectOption("thorough");
     await page.locator("#generate").click();
     await expect(page.locator("#translation-status")).toContainText("Versions ready", {
         timeout: 30000,

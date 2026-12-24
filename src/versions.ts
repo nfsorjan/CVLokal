@@ -1,3 +1,4 @@
+import type { TranslationOptions } from "./domain";
 import { languageEntry, proficiencyLevels } from "./section-fields";
 import { t } from "./locale";
 import {
@@ -132,7 +133,11 @@ export async function generateVersion(
     previous: Resume | undefined,
     signal: AbortSignal,
     download: boolean,
-    progress: (msg: string) => void
+    progress: (msg: string) => void,
+    options: TranslationOptions = previous?.translationOptions ?? {
+        mode: "fast",
+        terms: [],
+    }
 ) {
     const copy = structuredClone(source);
     const fields = translatableFields(copy, target);
@@ -143,7 +148,8 @@ export async function generateVersion(
         target,
         signal,
         download,
-        progress
+        progress,
+        options
     );
     const byText = new Map(unique.map((v, n) => [v, result[n]]));
     fields.forEach((field) => field.set(byText.get(field.value)!));
@@ -154,6 +160,7 @@ export async function generateVersion(
         language: target,
         sourceUpdated: source.updated,
         liveTranslation: true,
+        translationOptions: options,
 
         created: previous?.created ?? now,
         updated: now,

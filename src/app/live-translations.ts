@@ -1,3 +1,4 @@
+import type { TranslationOptions } from "../domain";
 import { type Language } from "../languages";
 import { type Resume } from "../domain";
 import { db } from "../storage";
@@ -54,7 +55,8 @@ export async function generateTranslation(
     target: Language,
     signal: AbortSignal,
     download: boolean,
-    progress: (msg: string) => void
+    progress: (msg: string) => void,
+    options?: TranslationOptions
 ) {
     if (download) {
         pendingUpdates.get(original.id)?.abort();
@@ -71,7 +73,8 @@ export async function generateTranslation(
         existingVersion,
         signal,
         download,
-        progress
+        progress,
+        options
     );
     await session.pendingSave;
     signal.throwIfAborted();

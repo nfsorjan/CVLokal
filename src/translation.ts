@@ -1,3 +1,5 @@
+import { readOptions } from "./translator/options";
+import type { TranslationOptions } from "./domain";
 import { confirmAction } from "./ui/confirmation";
 import { versionList } from "./translator/version-list";
 import type { Resume } from "./domain";
@@ -12,7 +14,8 @@ export type Generate = (
     target: Language,
     signal: AbortSignal,
     download: boolean,
-    progress: (msg: string) => void
+    progress: (msg: string) => void,
+    options: TranslationOptions
 ) => Promise<void>;
 export function versionManager(
     current: Resume,
@@ -33,10 +36,21 @@ export function versionManager(
     const submit = requireElement<HTMLButtonElement>("#generate");
     const packSize = requireElement("#pack-size");
     let ticket = 0;
-    form.onchange = async () => {
+    form.onchange = async (event) => {
+        if (
+            !(event.target instanceof HTMLInputElement) ||
+            event.target.type !== "checkbox"
+        ) {
+            return;
+        }
         const revision = ++ticket;
         submit.disabled = true;
         const targets = choices();
+        for (const panel of form.querySelectorAll<HTMLFieldSetElement>(
+            "[data-options]"
+        )) {
+            panel.hidden = !targets.includes(panel.dataset.options as Language);
+        }
         try {
             const bytes = await estimate(
                 targets.flatMap((l) => route(source.language, l))
@@ -68,6 +82,17 @@ export function versionManager(
         if (!targets.length) {
             return;
         }
+        const selected = new Map<Language, TranslationOptions>();
+        const status = requireElement("#translation-status");
+        try {
+            for (const language of targets) {
+                selected.set(language, readOptions(form, language));
+            }
+        } catch (error) {
+            status.textContent =
+                error instanceof Error ? error.message : t("Check glossary line");
+            return;
+        }
         if (
             targets.some((l) =>
                 versions.some((v) => v.language === l && !v.liveTranslation)
@@ -80,8 +105,9 @@ export function versionManager(
             return;
         }
         submit.disabled = true;
-        form.querySelectorAll("input").forEach((x) => (x.disabled = true));
-        const status = requireElement("#translation-status");
+        form.querySelectorAll<
+            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+        >("input, select, textarea").forEach((x) => (x.disabled = true));
         try {
             for (const lang of targets) {
                 status.textContent = names[lang];
@@ -90,7 +116,8 @@ export function versionManager(
                     lang,
                     controller.signal,
                     true,
-                    (msg) => (status.textContent = names[lang] + " · " + msg)
+                    (msg) => (status.textContent = names[lang] + " · " + msg),
+                    selected.get(lang)!
                 );
             }
             if (!controller.signal.aborted) {
@@ -105,7 +132,9 @@ export function versionManager(
                     "Translation could not finish. Check the language download and try again."
                 );
                 submit.disabled = false;
-                form.querySelectorAll("input").forEach((x) => (x.disabled = false));
+                form.querySelectorAll<
+                    HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+                >("input, select, textarea").forEach((x) => (x.disabled = false));
             }
         }
     };

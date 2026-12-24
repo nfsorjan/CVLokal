@@ -125,6 +125,19 @@ export const schema = z.object({
     language: z.enum([...locales, "de"]).transform(languageOf),
     parent: id.optional(),
     liveTranslation: z.boolean().optional(),
+    translationOptions: z
+        .object({
+            mode: z.enum(["fast", "thorough"]),
+            terms: z
+                .array(
+                    z.object({
+                        source: z.string().trim().min(1).max(120),
+                        target: z.string().trim().min(1).max(120),
+                    })
+                )
+                .max(100),
+        })
+        .optional(),
     sourceUpdated: z.iso.datetime().optional(),
     personal,
     sections: z.array(section).max(60),

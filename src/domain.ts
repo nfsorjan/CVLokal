@@ -10,3 +10,7 @@ export {
 export { makeResume, newEntry, newSection, move } from "./domain/resume";
 export { safeURL } from "./domain/url";
 export { parseBackup } from "./domain/backup";
+
+export type TranslationOptions = NonNullable<
+    import("./domain/schema").Resume["translationOptions"]
+>;
