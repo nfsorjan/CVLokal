@@ -19,7 +19,13 @@ export function renderPreview(resume: Resume) {
     const footer = pageNumbers
         ? '@bottom-center { content: counter(page) " / " counter(pages); font: 9pt sans-serif; }'
         : "";
-    style.textContent = `@page { size: ${page}; margin: ${margin}mm; ${footer} }`;
+    // Give text extractors an explicit page boundary before the first content line.
+    const runningLabel =
+        resume.design.template === "ATS Classic"
+            ? `@top-left {content: "(${t("continued", resume.language)})"; font: italic 9pt Arial;}`
+            : "";
+    style.textContent = `@page { size: ${page}; margin: ${margin}mm; ${footer} ${runningLabel} }
+        @page :first { @top-left {content:none;} }`;
 }
 
 export function scalePreview() {

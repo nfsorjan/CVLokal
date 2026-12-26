@@ -31,7 +31,7 @@ function chooseFile(accept: string, applyChange: (file: File) => Promise<void>) 
 }
 
 export const fileActions = {
-    export: exportDialog,
+    export: () => exportDialog(session.resume),
 
     async print() {
         close();

@@ -1,3 +1,4 @@
+import { singleListMarker } from "./list-markers";
 import { locales, languageOf } from "../languages";
 import { z } from "zod";
 
@@ -114,35 +115,51 @@ const design = z.object({
     columns: z.enum(["one", "two"]).default("one"),
 });
 
-export const schema = z.object({
-    version: z.literal(1),
-    id,
-    title: short,
-    titleMode: z.enum(["automatic", "manual"]).optional(),
-    documentNumber: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
-    created: z.iso.datetime(),
-    updated: z.iso.datetime(),
-    language: z.enum([...locales, "de"]).transform(languageOf),
-    parent: id.optional(),
-    liveTranslation: z.boolean().optional(),
-    translationOptions: z
-        .object({
-            mode: z.enum(["fast", "thorough"]),
-            terms: z
-                .array(
-                    z.object({
-                        source: z.string().trim().min(1).max(120),
-                        target: z.string().trim().min(1).max(120),
-                    })
-                )
-                .max(100),
-        })
-        .optional(),
-    sourceUpdated: z.iso.datetime().optional(),
-    personal,
-    sections: z.array(section).max(60),
-    design,
-});
+export const schema = z
+    .object({
+        version: z.literal(1),
+        id,
+        title: short,
+        titleMode: z.enum(["automatic", "manual"]).optional(),
+        documentNumber: z
+            .number()
+            .int()
+            .positive()
+            .max(Number.MAX_SAFE_INTEGER)
+            .optional(),
+        created: z.iso.datetime(),
+        updated: z.iso.datetime(),
+        language: z.enum([...locales, "de"]).transform(languageOf),
+        parent: id.optional(),
+        liveTranslation: z.boolean().optional(),
+        translationOptions: z
+            .object({
+                mode: z.enum(["fast", "thorough"]),
+                terms: z
+                    .array(
+                        z.object({
+                            source: z.string().trim().min(1).max(120),
+                            target: z.string().trim().min(1).max(120),
+                        })
+                    )
+                    .max(100),
+            })
+            .optional(),
+        sourceUpdated: z.iso.datetime().optional(),
+        personal,
+        sections: z.array(section).max(60),
+        design,
+    })
+    .transform((resume) => {
+        if (resume.parent && resume.liveTranslation) {
+            for (const section of resume.sections) {
+                for (const entry of section.entries) {
+                    entry.details = singleListMarker(entry.details);
+                }
+            }
+        }
+        return resume;
+    });
 
 export type Resume = z.infer<typeof schema>;
 export type Section = Resume["sections"][number];

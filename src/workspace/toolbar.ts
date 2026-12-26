@@ -1,3 +1,4 @@
+import { translationReviewNotice } from "../document-dialogs";
 import { iconMarkup, actionButton, escapeHTML } from "../ui";
 import { t } from "../locale";
 import { flag, names } from "../languages";
@@ -41,6 +42,7 @@ export function toolbar(resume: Resume, design: boolean) {
                     <b>·</b>
                     <span>${resume.design.page}</span>
                 </div>
+                ${translationReviewNotice(resume)}
             </div>
             <div class="tabs">
                 ${actionButton("content", "edit", "Edit content", !design ? "active" : "")}

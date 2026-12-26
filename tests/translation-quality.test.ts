@@ -1,3 +1,4 @@
+import { schema } from "../src/domain";
 import { translateWithTerms } from "../src/translator/protected-prose";
 import { beforeAll, expect, test } from "vitest";
 import { sampleResume } from "./sample-resume";
@@ -116,5 +117,19 @@ test("list translation preserves source markers and line endings around user-rev
     );
     expect(result).toBe(
         "  - Ich betreue Community-Projekte.\r\n• Ich verwende --help."
+    );
+});
+
+test("opening older automatic translations cleans only duplicated list markers", () => {
+    const source = sampleResume();
+    const text = "  - - Migration\n• – Projekt\n- --help bleibt erhalten";
+    source.sections[0].entries[0].details = text;
+    expect(schema.parse(source).sections[0].entries[0].details).toBe(text);
+    source.parent = crypto.randomUUID();
+    source.liveTranslation = false;
+    expect(schema.parse(source).sections[0].entries[0].details).toBe(text);
+    source.liveTranslation = true;
+    expect(schema.parse(source).sections[0].entries[0].details).toBe(
+        "  - Migration\n• Projekt\n- --help bleibt erhalten"
     );
 });

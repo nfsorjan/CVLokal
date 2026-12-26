@@ -97,6 +97,9 @@
     .continuation-label {
         font-weight: normal;
     }
+    .ats-classic .entry-table:not(.continued-entry) thead {
+        display: table-row-group;
+    }
     .entry-table thead {
         display: table-header-group;
         break-inside: avoid;

@@ -290,5 +290,11 @@ test("a Czech CV exports German labels, roles and technology names", async ({
     ]) {
         await expect(paper).toContainText(phrase);
     }
+    await expect(page.locator(".documentbar .translation-review")).toContainText(
+        "Review the wording"
+    );
+    await expect(paper).not.toContainText("Automatic translation");
+    await page.getByRole("button", { name: "Export", exact: true }).click();
+    await expect(page.getByRole("dialog")).toContainText("Review the wording");
     await expect(paper).not.toContainText(/Migräne|gemeinsame Fokussierung|\. \./);
 });

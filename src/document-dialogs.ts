@@ -38,9 +38,16 @@ export function renameDialog(currentTitle: string, onSave: (title: string) => vo
     };
 }
 
-export function exportDialog() {
+export function translationReviewNotice(resume: Resume) {
+    return resume.parent
+        ? `<p class="translation-review">${t("Automatic translation. Review the wording, qualifications and numbers before sending this CV.")}</p>`
+        : "";
+}
+
+export function exportDialog(resume: Resume) {
     const dialogMarkup = /* HTML */ `
         <p>${t("Choose a format for your CV.")}</p>
+        ${translationReviewNotice(resume)}
         <button class="option" data-action="print">
             ${iconMarkup("print")}
             <span>

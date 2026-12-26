@@ -119,3 +119,33 @@ test("oversized projects repeat their heading and optional page number in print"
         "Project Meridian",
     ]);
 });
+
+test("ATS Classic exports one project and all 30000 characters at every supported font size", async ({
+    page,
+}, info) => {
+    await page.goto("./#editor");
+    await page.getByRole("button", { name: "Add section", exact: true }).click();
+    await page.getByRole("button", { name: "Projects", exact: true }).click();
+    await page.getByRole("button", { name: "Add entry", exact: true }).click();
+    await page.getByLabel("Project name").fill("Project Meridian");
+    await page.getByLabel("Team or organization").fill("Meridian Cooperative");
+    await page.getByLabel("Start", { exact: true }).fill("2021");
+    await page.getByLabel("End", { exact: true }).fill("2024");
+    const text =
+        Array.from({ length: 5000 }, (_, i) => "K" + String(i).padStart(4, "0")).join(
+            " "
+        ) + ".";
+    expect(text).toHaveLength(30000);
+    await page.getByLabel("Contribution and results").fill(text);
+    await page.getByRole("button", { name: "Design", exact: true }).click();
+    await page.getByRole("button", { name: "ATS Classic", exact: true }).click();
+    for (const size of ["9", "10", "11", "12", "13"]) {
+        await page
+            .getByRole("combobox", { name: "Font size", exact: true })
+            .selectOption(size);
+        await page.evaluate(() => document.fonts.ready);
+        const file = info.outputPath("ats-" + size + ".pdf");
+        await page.pdf({ path: file, preferCSSPageSize: true });
+        execFileSync("python", ["tools/check-pdf.py", file, "--ats-stress"]);
+    }
+});

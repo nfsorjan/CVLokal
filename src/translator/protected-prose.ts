@@ -1,3 +1,4 @@
+import { singleListMarker } from "../domain/list-markers";
 import type { Language } from "../languages";
 import { regionalProse, type TextPart } from "./terminology";
 
@@ -101,7 +102,7 @@ export async function translateWithTerms(
             const first = line[0];
             const prefix =
                 first && !first.fixed
-                    ? (/^([ \t]*[-–—•][ \t]+)/u.exec(first.text)?.[0] ?? "")
+                    ? (/^([ \t]*[-–—•▪●][ \t]+)/u.exec(first.text)?.[0] ?? "")
                     : "";
             if (prefix) {
                 line[0] = { ...first, text: first.text.slice(prefix.length) };
@@ -130,9 +131,9 @@ export async function translateWithTerms(
         lines
             .map(({ prefix, ending, index }) => {
                 const text = prefix
-                    ? output[index].replace(/^(?:[-–—•][ \t]+)+/u, "")
+                    ? output[index].replace(/^(?:[-–—•▪●][ \t]+)+/u, "")
                     : output[index];
-                return prefix + text + ending;
+                return singleListMarker(prefix + text) + ending;
             })
             .join("")
     );

@@ -13,6 +13,11 @@ parser.add_argument("--website", help="Expected website link from the CV under t
 parser.add_argument(
     "--project", help="Check project continuation headings and page numbering."
 )
+parser.add_argument(
+    "--ats-stress",
+    action="store_true",
+    help="Check long ATS entries and unique identifying fields.",
+)
 args = parser.parse_args()
 document = PdfReader(args.file)
 if args.title:
@@ -21,6 +26,21 @@ if args.title:
 
 pages = [p.extract_text() for p in document.pages]
 text = "\n".join(pages)
+if args.ats_stress:
+    with pymupdf.open(args.file) as pdf:
+        extracted = [page.get_text() for page in pdf]
+    for parsed in (pages, extracted):
+        normalized = re.sub(r"\s+", "", "".join(parsed))
+        for heading in ("ProjectMeridian", "MeridianCooperative", "2021–2024"):
+            assert normalized.count(heading) == 1, heading
+        assert list(map(int, re.findall(r"K(\d{4})", normalized))) == list(range(5000))
+        project_pages = [page for page in parsed if re.search(r"K\d{4}", page)]
+        assert len(project_pages) >= 3
+        assert "(continued)" not in parsed[0]
+        assert all(page.count("(continued)") == 1 for page in parsed[1:])
+        assert "Automatictranslation" not in normalized
+    raise SystemExit(0)
+
 if args.project:
     with pymupdf.open(args.file) as pdf:
         extracted = [page.get_text() for page in pdf]

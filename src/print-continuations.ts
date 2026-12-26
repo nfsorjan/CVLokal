@@ -90,8 +90,10 @@ function splitTable(
     const label = document.createElement("em");
     label.className = "continuation-label";
     label.textContent = " (" + t("continued", language) + ")";
-    header.querySelector("strong")!.append(label);
-    next.append(header);
+    if (!table.closest(".ats-classic")) {
+        header.querySelector("strong")!.append(label);
+        next.append(header);
+    }
     const rest = next.createTBody();
     if (offset) {
         const row = body.rows[index];
