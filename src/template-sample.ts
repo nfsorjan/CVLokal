@@ -1,7 +1,7 @@
 import { makeResume, newEntry } from "./domain";
 import type { Language } from "./languages";
 
-// Gallery data lives outside the editable document and is never persisted.
+// gallery data lives outside the editable document and is never persisted
 export function templateSample(language: Language) {
     const resume = makeResume();
     const german = language.startsWith("de");

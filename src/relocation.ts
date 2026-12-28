@@ -9,6 +9,7 @@ export const relocationChoices = {
     local: "Local opportunities only",
     custom: "Use my own wording",
 };
+
 type Personal = Resume["personal"];
 export const relocationMode = (p: Personal) =>
     p.relocationMode ?? (p.relocation ? "custom" : "omit");

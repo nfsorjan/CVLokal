@@ -6,10 +6,15 @@ export const distributionNotices: Plugin = {
     generateBundle() {
         this.emitFile({
             type: "asset",
+            fileName: "README.md",
+            source: readFileSync("docs/static-install.md", "utf8"),
+        });
+        this.emitFile({
+            type: "asset",
             fileName: "model-registry.json",
             source: readFileSync("src/model-registry.json", "utf8"),
         });
-        for (const fileName of ["LICENSE", "THIRD_PARTY_NOTICES.md"]) {
+        for (const fileName of ["LICENSE", "THIRD_PARTY_NOTICES.md", "PRIVACY.md"]) {
             this.emitFile({
                 type: "asset",
                 fileName,

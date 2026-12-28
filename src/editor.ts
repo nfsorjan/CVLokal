@@ -25,7 +25,10 @@ export function editor(resume: Resume, selected: string, design: boolean) {
         content = sectionEditor(
             section,
             resume.language,
-            resume.design.pagination === "Manual"
+            resume.design.pagination === "Manual",
+            resume.design.template === "ATS Classic" &&
+                resume.language !== "en" &&
+                !!resume.design.bilingualHeadings
         );
     } else {
         title = t("Personal details");

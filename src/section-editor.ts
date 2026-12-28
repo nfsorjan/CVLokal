@@ -65,7 +65,12 @@ function entryFields(section: Section, original: Entry, index: number) {
         .join("");
 }
 
-export function sectionEditor(section: Section, language: string, manual: boolean) {
+export function sectionEditor(
+    section: Section,
+    language: string,
+    manual: boolean,
+    bilingual: boolean
+) {
     const headingField = field(
         "Section heading",
         "s.name",
@@ -96,7 +101,10 @@ export function sectionEditor(section: Section, language: string, manual: boolea
                                 ${actionButton("entrydelete:" + index, "trash", "Delete", "iconbtn", true)}
                             </div>
                         </div>
-                        <div class="fields">${entryFields(section, entry, index)}</div>
+                        <div class="fields">
+                            ${entryFields(section, entry, index)}
+                            ${bilingual && section.kind === "Experience" ? field("English job title (optional)", "e." + index + ".englishTitle", entry.englishTitle ?? "", true) : ""}
+                        </div>
                         ${manual ? checked("Start entry on a new page", "e." + index + ".pageBreakBefore", !!entry.pageBreakBefore) : ""}
                     </div>
                 `

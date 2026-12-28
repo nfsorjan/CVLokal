@@ -1,7 +1,7 @@
 import { sampleResume } from "../tests/sample-resume";
 import { newEntry, newSection } from "../src/domain";
 import { test, expect, readSavedCVs } from "./workspace-fixture";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import registry from "../src/model-registry.json" with { type: "json" };
 async function serveTestPacks(page: import("@playwright/test").Page) {
@@ -116,6 +116,49 @@ test("real language packs generate, sync and protect edited CVs offline", async 
         "Moje vlastní znění"
     );
 });
+
+const maintenanceSamples = {
+    cs: "Po migraci jsem zkrátil dobu obnovy z 12 hodin na 3 hodiny. Použil jsem Docker Compose.",
+    en: "After the migration, I reduced recovery time from 12 hours to 3 hours. I used Docker Compose.",
+    "de-AT":
+        "Nach der Migration habe ich die Wiederherstellungszeit von 12 Stunden auf 3 Stunden verkürzt. Ich habe Docker Compose verwendet.",
+} as const;
+
+for (const [source, prose] of Object.entries(maintenanceSamples)) {
+    for (const target of Object.keys(maintenanceSamples).filter(
+        (key) => key !== source
+    )) {
+        test(`recovery time and tooling survive ${source} to ${target}`, async ({
+            page,
+        }, info) => {
+            await serveTestPacks(page);
+            await page.goto("./#editor");
+            await page.locator("[data-action=settings]").click();
+            await page.locator("[data-option=doclang]").selectOption(source);
+            await page.locator("dialog [data-action=close]").first().click();
+            await page.getByLabel("Professional title", { exact: true }).fill(prose);
+            await page.locator(".sidebtn[data-action=variant]").click();
+            await page.locator(`input[value="${target}"]`).check();
+            await page
+                .locator(`[data-options="${target}"]`)
+                .getByLabel("Translation mode")
+                .selectOption("thorough");
+            await page.locator("#generate").click();
+            await expect(page.locator("#translation-status")).toContainText(
+                "Versions ready",
+                { timeout: 30000 }
+            );
+            await page.locator("dialog .itemtitle").last().click();
+            const result =
+                (await page.locator("#sheetwrap .cvrole").textContent()) ?? "";
+            await writeFile(info.outputPath("translation.txt"), result);
+            expect(result.toLowerCase()).not.toBe(prose.toLowerCase());
+            expect(result).toMatch(/\b12\b.*\b3\b/s);
+            expect(result).toMatch(/Docker Compose/i);
+            expect(result).not.toContain("CVLTERM");
+        });
+    }
+}
 
 test("relocation choices control the printed text", async ({ page }) => {
     await page.goto("./#editor");

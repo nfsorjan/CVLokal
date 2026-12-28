@@ -9,6 +9,16 @@ export default defineConfig({
     css: { preprocessorOptions: { scss: { quietDeps: true } } },
     base: process.env.CV_BASE || "./",
     plugins: [
+        {
+            name: "local-development-websocket",
+            apply: "serve",
+            transformIndexHtml(html) {
+                return html.replace(
+                    "connect-src 'self'",
+                    "connect-src 'self' ws://localhost:* ws://127.0.0.1:*"
+                );
+            },
+        },
         distributionNotices,
         VitePWA({
             registerType: "prompt",

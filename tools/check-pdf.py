@@ -30,6 +30,7 @@ if args.ats_stress:
     with pymupdf.open(args.file) as pdf:
         extracted = [page.get_text() for page in pdf]
     for parsed in (pages, extracted):
+        assert "Alex Morgan" in parsed[0] and "PRODUCT DESIGNER" not in parsed[0]
         normalized = re.sub(r"\s+", "", "".join(parsed))
         for heading in ("ProjectMeridian", "MeridianCooperative", "2021–2024"):
             assert normalized.count(heading) == 1, heading

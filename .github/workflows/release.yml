@@ -25,7 +25,14 @@ jobs:
               with:
                   name: static-site
                   path: dist
-            - run: cd dist && zip -qr ../CVLokal-static.zip .
-            - run: gh release create "$GITHUB_REF_NAME" CVLokal-static.zip --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+            - name: Package and publish the validated site
+              run: |
+                  asset="CVLokal-${GITHUB_REF_NAME#v}-static.zip"
+                  (cd dist && zip -qr "../$asset" .)
+                  unzip -tq "$asset"
+                  notes=".github/releases/$GITHUB_REF_NAME.md"
+                  options=(--generate-notes)
+                  if [[ -f "$notes" ]]; then options=(--notes-file "$notes"); fi
+                  gh release create "$GITHUB_REF_NAME" "$asset" --repo "$GITHUB_REPOSITORY" --verify-tag "${options[@]}"
               env:
                   GH_TOKEN: ${{ github.token }}

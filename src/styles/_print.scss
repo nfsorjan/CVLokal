@@ -10,6 +10,15 @@
     .paper .cvrole {
         letter-spacing: 0.04em;
     }
+    .ats-classic .cvhead h2 {
+        font-family: Arial, sans-serif;
+        letter-spacing: normal;
+    }
+    .ats-classic .cvrole {
+        font-weight: normal;
+        text-transform: none;
+        letter-spacing: normal;
+    }
     @page {
         size: A4;
     }

@@ -1,0 +1,59 @@
+diff --git a/src/app/lib/parse-resume-from-pdf/extract-resume-from-sections/extract-profile.ts b/src/app/lib/parse-resume-from-pdf/extract-resume-from-sections/extract-profile.ts
+index 8f558f2..b735736 100644
+--- a/src/app/lib/parse-resume-from-pdf/extract-resume-from-sections/extract-profile.ts
++++ b/src/app/lib/parse-resume-from-pdf/extract-resume-from-sections/extract-profile.ts
+@@ -23,9 +23,16 @@ export const matchEmail = (item: TextItem) => item.text.match(/\S+@\S+\.\S+/);
+ const hasAt = (item: TextItem) => item.text.includes("@");
+ 
+ // Phone
+-// Simple phone regex that matches (xxx)-xxx-xxxx where () and - are optional, - can also be space
+-export const matchPhone = (item: TextItem) =>
+-  item.text.match(/\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{4}/);
++// Preserve the whole international number and its original display formatting.
++export const matchPhone = (item: TextItem) => {
++  const international = item.text.match(/\+[1-9](?:[\d ().\u00a0\u202f-]*\d)?/);
++  if (international) {
++    const digits = international[0].replace(/\D/g, "");
++    return digits.length >= 7 && digits.length <= 15 ? international : null;
++  }
++
++  return item.text.match(/\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{4}/);
++};
+ const hasParenthesis = (item: TextItem) => /\([0-9]+\)/.test(item.text);
+ 
+ // Location
+@@ -86,7 +93,7 @@ const EMAIL_FEATURE_SETS: FeatureSet[] = [
+   [has4OrMoreWords, -4], // Summary
+ ];
+ 
+-// Phone -> match phone regex (xxx)-xxx-xxxx
++// Phone -> international or North American display format
+ const PHONE_FEATURE_SETS: FeatureSet[] = [
+   [matchPhone, 4, true],
+   [hasLetter, -4], // Name, Email, Location, Url, Summary
+diff --git a/src/app/lib/parse-resume-from-pdf/extract-resume-from-sections/extract-resume-from-sections.test.ts b/src/app/lib/parse-resume-from-pdf/extract-resume-from-sections/extract-resume-from-sections.test.ts
+index 5dd90f0..8d95cc2 100644
+--- a/src/app/lib/parse-resume-from-pdf/extract-resume-from-sections/extract-resume-from-sections.test.ts
++++ b/src/app/lib/parse-resume-from-pdf/extract-resume-from-sections/extract-resume-from-sections.test.ts
+@@ -30,6 +30,21 @@ describe("extract-profile tests - ", () => {
+     );
+   });
+ 
++  it.each([
++    "+420 777 123 456",
++    "+43 660 1234567",
++    "+420777123456",
++    "+49 (30) 12345678",
++    "+1 (202) 555-0123",
++  ])("preserves the full international phone number %s", (number) => {
++    expect(matchPhone(makeTextItem("Phone: " + number))?.[0]).toBe(number);
++  });
++
++  it.each(["+420", "+1234567890123456", "2021 - 2024"])(
++    "does not pick a partial phone number from %s",
++    (value) => expect(matchPhone(makeTextItem(value))).toBeNull()
++  );
++
+   it("Url", () => {
+     expect(matchUrl(makeTextItem("  linkedin.com/in/open-resume  "))![0]).toBe(
+       "linkedin.com/in/open-resume"

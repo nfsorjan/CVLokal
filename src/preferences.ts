@@ -1,4 +1,5 @@
-// The editor can still run when a browser blocks preference storage.
+// the editor can still run when a browser blocks preference storage
+
 const memory = new Map<string, string>();
 export const preferences = {
     getItem(key: string) {
@@ -13,7 +14,7 @@ export const preferences = {
         try {
             localStorage.setItem(key, value);
         } catch {
-            /* Keep the preference for this session. */
+            /* keep the preference for this session */
         }
     },
     removeItem(key: string) {
@@ -21,7 +22,7 @@ export const preferences = {
         try {
             localStorage.removeItem(key);
         } catch {
-            /* The session value has already been removed. */
+            /* the session value has already been removed */
         }
     },
 };

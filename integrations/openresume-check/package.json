@@ -1,0 +1,10 @@
+{
+    "name": "cvlokal-openresume-check",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@reduxjs/toolkit": "1.9.7",
+        "esbuild": "0.25.12",
+        "pdfjs-dist": "4.10.38"
+    }
+}

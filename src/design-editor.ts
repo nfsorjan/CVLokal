@@ -49,6 +49,7 @@ export function designEditor(resume: Resume) {
             </label>
         </div>
         ${checked("Page numbers", "d.pageNumbers", design.pageNumbers)}
+        ${design.template === "ATS Classic" && resume.language !== "en" ? checked("Include English section headings", "d.bilingualHeadings", design.bilingualHeadings ?? false) : ""}
         ${checked("Profile photo", "d.photo", design.photo)}
         ${checked("Section separators", "d.lines", design.lines)}
         ${actionButton("designreset", "refresh", "Reset", "smallbtn")}

@@ -39,7 +39,7 @@ export function personalEditor(resume: Resume) {
         <div class="fields">
             ${field("Email address", "p.email", personal.email, true, "mail")}
             ${field("Phone number", "p.phone", personal.phone, true, "phone")}
-            ${field("Location", "p.location", personal.location, true, "pin")}
+            ${field("Location", "p.location", personal.location, true, "pin", false, resume.design.template === "ATS Classic" ? t("City, country code (e.g. Linz, AT)") : "")}
             ${field("Website", "p.website", personal.website, true, "web")}
         </div>
         <details class="workprefs">

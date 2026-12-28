@@ -27,7 +27,11 @@ export function sectionHeading(section: Section, language: string) {
         : section.name;
 }
 
-function renderEntry(entry: Section["entries"][number], resume: Resume) {
+function renderEntry(
+    entry: Section["entries"][number],
+    resume: Resume,
+    kind: Section["kind"]
+) {
     const end = entry.ongoing
         ? t("Present", resume.language)
         : formatDate(entry.end, resume);
@@ -39,8 +43,24 @@ function renderEntry(entry: Section["entries"][number], resume: Resume) {
         .join(" – ");
     const url = safeURL(entry.url);
     const link = url ? `<a href="${escapeHTML(url)}">${escapeHTML(entry.url)}</a>` : "";
-    const heading = `<div class="cvrow"><strong>${escapeHTML(entry.title)}</strong><small>${escapeHTML(dates)}</small></div>
-        <div class="employer">${escapeHTML(entry.subtitle)}</div>`;
+    const employerFirst =
+        resume.design.template === "ATS Classic" &&
+        kind === "Experience" &&
+        entry.subtitle;
+    const showEnglishTitle =
+        kind === "Experience" &&
+        resume.design.template === "ATS Classic" &&
+        resume.language !== "en" &&
+        resume.design.bilingualHeadings &&
+        entry.englishTitle &&
+        entry.englishTitle !== entry.title;
+    const role = showEnglishTitle
+        ? [entry.title, entry.englishTitle].filter(Boolean).join(" / ")
+        : entry.title;
+    const title = employerFirst ? entry.subtitle : role;
+    const subtitle = employerFirst ? role : entry.subtitle;
+    const heading = `<div class="cvrow"><strong>${escapeHTML(title)}</strong><small>${escapeHTML(dates)}</small></div>
+        <div class="employer">${escapeHTML(subtitle)}</div>`;
     if (entry.details && (entry.title || entry.subtitle)) {
         // The print engine repeats the table header when an entry is taller than a page.
         const paragraphs = entry.details
@@ -55,6 +75,21 @@ function renderEntry(entry: Section["entries"][number], resume: Resume) {
     }
     const details = entry.details ? `<p>${escapeHTML(entry.details)}</p>` : "";
     return `<div class="cventry ${entry.pageBreakBefore ? "page-break" : ""}">${heading}${details}${link}</div>`;
+}
+
+function printedHeading(section: Section, resume: Resume) {
+    const heading = sectionHeading(section, resume.language);
+    if (resume.design.template !== "ATS Classic" || section.kind === "Custom section") {
+        return heading;
+    }
+    const english = section.kind === "Profile" ? "Summary" : section.kind;
+    if (resume.language === "en") {
+        return !section.name || section.name === section.kind ? english : heading;
+    }
+    return resume.design.bilingualHeadings &&
+        heading.toLowerCase() !== english.toLowerCase()
+        ? `${heading} / ${english}`
+        : heading;
 }
 
 function sectionHTML(section: Section, resume: Resume) {
@@ -108,11 +143,15 @@ function sectionHTML(section: Section, resume: Resume) {
         content = rows
             .map((original) => {
                 if (section.kind !== "Languages") {
-                    return renderEntry(original, resume);
+                    return renderEntry(original, resume, section.kind);
                 }
                 const entry = languageEntry(original);
                 const label = [entry.title, entry.subtitle].filter(Boolean).join(" · ");
-                return renderEntry({ ...entry, title: label, subtitle: "" }, resume);
+                return renderEntry(
+                    { ...entry, title: label, subtitle: "" },
+                    resume,
+                    section.kind
+                );
             })
             .join("");
     }
@@ -120,7 +159,7 @@ function sectionHTML(section: Section, resume: Resume) {
         <section
             class="cvsection ${section.pageBreakBefore || rows[0].pageBreakBefore ? "page-break" : ""}"
         >
-            <h3>${escapeHTML(sectionHeading(section, resume.language))}</h3>
+            <h3>${escapeHTML(printedHeading(section, resume))}</h3>
             ${content}
         </section>
     `;
@@ -129,6 +168,19 @@ function sectionHTML(section: Section, resume: Resume) {
 export function paper(resume: Resume) {
     const personal = resume.personal;
     const design = resume.design;
+    const ats = design.template === "ATS Classic";
+    const labelled = (label: string, value: string) =>
+        ats && value ? t(label, resume.language) + ": " + value : value;
+    const phoneDigits = personal.phone.replace(/[\s.-]/g, "");
+    const phoneURL =
+        ats && /^\+[1-9]\d{1,14}$/.test(phoneDigits) ? "tel:" + phoneDigits : "";
+    const websiteURL = safeURL(personal.website);
+    const websiteText =
+        design.template === "ATS Classic" &&
+        websiteURL &&
+        !/^https?:\/\//i.test(personal.website)
+            ? "https://" + personal.website
+            : personal.website;
     const contact = (icon: Icon, value: string, url = "") =>
         value
             ? /* HTML */ `
@@ -165,12 +217,14 @@ export function paper(resume: Resume) {
                 <h2>
                     ${escapeHTML([personal.first, personal.last].filter(Boolean).join(" ") || t("Personal details", resume.language))}
                 </h2>
-                <div class="cvrole">${escapeHTML(personal.headline)}</div>
+                <div class="cvrole">
+                    ${escapeHTML(labelled("Professional title", personal.headline))}
+                </div>
                 <div class="cvcontacts">
                     ${contact("mail", personal.email, personal.email ? "mailto:" + encodeURIComponent(personal.email) : "")}
-                    ${contact("phone", personal.phone)}
-                    ${contact("pin", personal.location)}
-                    ${contact("web", personal.website, safeURL(personal.website))}
+                    ${contact("phone", personal.phone, phoneURL)}
+                    ${contact("pin", labelled("Location", personal.location))}
+                    ${contact("web", websiteText, websiteURL)}
                 </div>
             </header>
             <div class="cvbody">

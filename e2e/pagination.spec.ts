@@ -3,6 +3,112 @@ import { execFileSync } from "node:child_process";
 import { sampleResume } from "../tests/sample-resume";
 import { newEntry, newSection, templates } from "../src/domain";
 
+for (const [language, first, last, location, role, employer, summary] of [
+    [
+        "cs",
+        "Jiří",
+        "Novák",
+        "Praha",
+        "Vývojář",
+        "Pražské studio",
+        "Vyvíjím webové aplikace.",
+    ],
+    [
+        "de-AT",
+        "Jörg",
+        "Müller",
+        "Linz",
+        "Entwickler",
+        "Linzer Büro",
+        "Ich entwickle Webanwendungen.",
+    ],
+] as const) {
+    test(`ATS Classic exports local and bilingual headings in ${language}`, async ({
+        page,
+    }, info) => {
+        const resume = sampleResume();
+        resume.language = language;
+        resume.design.template = "ATS Classic";
+        const phone = language === "cs" ? "+420 777 123 456" : "+43 660 1234567";
+        Object.assign(resume.personal, {
+            first,
+            last,
+            location,
+            headline: role,
+            phone,
+            website: "portfolio.example",
+        });
+        const profile = newSection("Profile");
+        profile.entries = [newEntry("", "", "", "", summary)];
+        const experience = newSection("Experience");
+        experience.entries = [newEntry(role, employer, "2021", "2024", summary)];
+        resume.sections = [profile, experience];
+        await page.goto("./#home");
+        const chosen = page.waitForEvent("filechooser");
+        await page.getByRole("button", { name: "Import CV or backup" }).click();
+        await (
+            await chosen
+        ).setFiles({
+            name: "ats.json",
+            mimeType: "application/json",
+            buffer: Buffer.from(JSON.stringify(resume)),
+        });
+        await page.getByRole("button", { name: "Design", exact: true }).click();
+        const toggle = page.getByLabel("Include English section headings");
+        for (const bilingual of [false, true]) {
+            await toggle.setChecked(bilingual);
+            if (bilingual) {
+                await page.locator(".sectionlink").nth(2).click();
+                await page.getByLabel("English job title (optional)").fill("Developer");
+                await page.locator(".sectionlink").first().click();
+                await page
+                    .getByLabel("Location", { exact: true })
+                    .fill(location + (language === "cs" ? ", CZ" : ", AT"));
+            }
+            await page.evaluate(() => document.fonts.ready);
+            const file = info.outputPath(bilingual ? "bilingual.pdf" : "local.pdf");
+            await page.pdf({ path: file, preferCSSPageSize: true });
+            const pages: string[] = JSON.parse(
+                execFileSync(
+                    "python",
+                    [
+                        "-c",
+                        "import json,pymupdf,sys; print(json.dumps([p.get_text() for p in pymupdf.open(sys.argv[1])]))",
+                        file,
+                    ],
+                    { encoding: "utf8" }
+                )
+            );
+            const text = pages.join("\n");
+            expect(text.includes(role + " / Developer")).toBe(bilingual);
+            const links: string[] = JSON.parse(
+                execFileSync(
+                    "python",
+                    [
+                        "-c",
+                        "import json,pymupdf,sys; print(json.dumps([link.get('uri') for page in pymupdf.open(sys.argv[1]) for link in page.get_links()]))",
+                        file,
+                    ],
+                    { encoding: "utf8" }
+                )
+            );
+            expect(links).toContain("tel:" + phone.replaceAll(" ", ""));
+            for (const value of [
+                first + " " + last,
+                phone,
+                location,
+                summary,
+                employer,
+                "https://portfolio.example",
+            ]) {
+                expect(text).toContain(value);
+            }
+            expect(text.includes("/ SUMMARY")).toBe(bilingual);
+            expect(text.includes("/ EXPERIENCE")).toBe(bilingual);
+        }
+    });
+}
+
 test("print strategies use the remaining space and respect a manual entry break", async ({
     page,
 }, info) => {
