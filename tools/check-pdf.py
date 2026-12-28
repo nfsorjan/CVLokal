@@ -48,7 +48,10 @@ if args.project:
     for parsed in (pages, extracted):
         project_pages = [page for page in parsed if "Milestone" in page]
         assert len(project_pages) >= 2
-        assert all(args.project in page for page in project_pages)
+        for page in project_pages:
+            assert args.project in page, (
+                f"Project heading missing from page: {page[:180]!r}"
+            )
         assert "(continued)" not in project_pages[0]
         assert all("(continued)" in page for page in project_pages[1:])
         for index, page in enumerate(parsed, 1):
