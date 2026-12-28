@@ -3,7 +3,13 @@ import type { Language } from "./languages";
 
 // gallery data lives outside the editable document and is never persisted
 export function templateSample(language: Language) {
-    const resume = makeResume();
+    const resume = makeResume([
+        "Profile",
+        "Experience",
+        "Education",
+        "Skills",
+        "Languages",
+    ]);
     const german = language.startsWith("de");
     const czech = language === "cs";
     resume.language = language;

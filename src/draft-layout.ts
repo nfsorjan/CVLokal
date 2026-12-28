@@ -1,8 +1,8 @@
 import {
     defaults,
+    defaultSections,
     kinds,
     makeResume,
-    newSection,
     templates,
     type Resume,
     type Section,
@@ -17,7 +17,7 @@ export type Layout = {
 };
 const initialLayout: Layout = {
     template: defaults.template,
-    sections: ["Profile", "Experience", "Education", "Skills", "Languages"],
+    sections: defaultSections,
 };
 
 export function preferredLayout(): Layout {
@@ -40,10 +40,9 @@ export function preferredLayout(): Layout {
 }
 
 export function blankDraft(layout = preferredLayout()) {
-    const resume = makeResume();
+    const resume = makeResume(layout.sections);
     resume.language = languageOf(uiLang());
     resume.title = t("Untitled CV");
     resume.design.template = layout.template;
-    resume.sections = layout.sections.map((kind) => newSection(kind));
     return resume;
 }

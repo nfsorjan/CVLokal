@@ -27,6 +27,6 @@ Use `npm run format` to apply the project’s formatting. Keep personal data out
 
 ## Publish a release
 
-The current release is **0.1.0**. Configure the repository’s Pages source as **GitHub Actions**. The Pages workflow validates and deploys the static build from `main`. To publish the release ZIP, tag the reviewed commit with the package version prefixed by `v` (currently `v0.1.0`). The release workflow checks the version and packages the validated build.
+Configure the repository’s Pages source as **GitHub Actions**. The Pages workflow validates and deploys the static build from `main`. To publish the release ZIP, tag the reviewed commit with the package version prefixed by `v`. The release workflow checks the version and packages the validated build.
 
 [Validation workflow](.github/workflows/ci.yml) · [Release workflow](.github/workflows/release.yml)

@@ -46,16 +46,6 @@ export const workspaceActions = {
         selectPanel(true);
     },
 
-    next() {
-        const index = session.resume.sections.findIndex(
-            (s) => s.id === session.selectedSectionId
-        );
-        session.selectedSectionId =
-            session.resume.sections[index + 1]?.id || "personal";
-        renderWorkspace();
-        requireElement(".editpane").scrollTop = 0;
-    },
-
     undo() {
         restoreHistory("undo");
     },

@@ -20,7 +20,12 @@ export function editor(resume: Resume, selected: string, design: boolean) {
         content = designEditor(resume);
     } else if (section) {
         title = sectionHeading(section, resume.language);
-        description = "";
+        description =
+            section.kind === "Profile"
+                ? t(
+                      "Summarize your experience and what you bring to this role in two or three sentences."
+                  )
+                : "";
         icon = kindIcon(section.kind);
         content = sectionEditor(
             section,
@@ -37,12 +42,17 @@ export function editor(resume: Resume, selected: string, design: boolean) {
         content = personalEditor(resume);
     }
 
-    const next =
-        !design && resume.sections.length
-            ? '<div class="nextrow">' +
-              actionButton("next", "next", "Next section", "nextbtn") +
-              "</div>"
-            : "";
+    const panels = ["personal", ...resume.sections.map((item) => item.id)];
+    const index = panels.indexOf(section?.id ?? "personal");
+    const previous = panels[index - 1];
+    const next = panels[index + 1];
+    const navigation =
+        design || panels.length === 1
+            ? ""
+            : `<div class="nextrow">
+        ${previous ? actionButton("section:" + previous, "previous", "Previous section", "nextbtn previous") : ""}
+        ${next ? actionButton("section:" + next, "next", "Next section", "nextbtn") : ""}
+    </div>`;
     return /* HTML */ `
         <div class="section-top">
             <div class="section-symbol">${iconMarkup(icon)}</div>
@@ -51,6 +61,6 @@ export function editor(resume: Resume, selected: string, design: boolean) {
                 ${description ? `<p>${escapeHTML(description)}</p>` : ""}
             </div>
         </div>
-        ${content} ${next}
+        ${content} ${navigation}
     `;
 }

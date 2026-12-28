@@ -21,6 +21,9 @@ test("first CV is configured, stays unsaved through reload, and joins the home l
         "true"
     );
     await page.locator("#setup-next").click();
+    const profile = page.locator('input[value="Profile"]');
+    await expect(profile).not.toBeChecked();
+    await profile.check();
     await page.locator('input[value="Education"]').uncheck();
     await expect(
         page.locator(".sectionlink").filter({ hasText: "Ausbildung" })
@@ -30,6 +33,13 @@ test("first CV is configured, stays unsaved through reload, and joins the home l
     await expect(page.locator('[data-field="p.first"]')).toHaveValue("");
     await page.reload();
     await expect(page.locator("dialog")).not.toBeVisible();
+    await expect(
+        page.getByRole("button", { name: "Vorheriger Abschnitt" })
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Nächster Abschnitt" }).click();
+    await expect(page.locator(".section-top h2")).toHaveText("Kurzprofil");
+    await page.getByRole("button", { name: "Vorheriger Abschnitt" }).click();
+    await expect(page.locator('[data-field="p.first"]')).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "Dark");
     await expect(page.locator(".sectionlink")).not.toContainText(["Ausbildung"]);
     await page.locator(".sidebtn[data-action=library]").click();
@@ -66,6 +76,37 @@ test("first CV is configured, stays unsaved through reload, and joins the home l
     await page.locator("[data-action=design]").first().click();
     await expect(page).toHaveTitle(/^Vzhled ·/);
     await expect(page.locator(".sample").first()).toContainText("Jan Novák");
+});
+
+test("a mobile draft can visit every default section and return without opening the menu", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("./");
+    await page.locator("#setup-save").click();
+    await page.locator("#setup-next").click();
+    await page.locator("#setup-next").click();
+
+    const title = page.locator(".section-top h2");
+    const previous = page.getByRole("button", { name: "Previous section" });
+    const next = page.getByRole("button", { name: "Next section" });
+    const sections = [
+        "Personal details",
+        "Experience",
+        "Education",
+        "Skills",
+        "Languages",
+    ];
+    await expect(previous).toHaveCount(0);
+    for (const section of sections.slice(1)) {
+        await next.click();
+        await expect(title).toHaveText(section);
+    }
+    await expect(next).toHaveCount(0);
+    for (const section of sections.slice(0, -1).reverse()) {
+        await previous.click();
+        await expect(title).toHaveText(section);
+    }
 });
 
 test("selecting every section during setup leaves the Add section picker empty", async ({

@@ -23,7 +23,16 @@ export function newSection(kind: Section["kind"], name: string = ""): Section {
     return { id: crypto.randomUUID(), kind, name, visible: true, entries: [] };
 }
 
-export function makeResume(): Resume {
+export const defaultSections: Section["kind"][] = [
+    "Experience",
+    "Education",
+    "Skills",
+    "Languages",
+];
+
+export function makeResume(
+    sections: readonly Section["kind"][] = defaultSections
+): Resume {
     const now = new Date().toISOString();
     const resume: Resume = {
         version: 1,
@@ -45,9 +54,7 @@ export function makeResume(): Resume {
             relocation: "",
             photo: "",
         },
-        sections: ["Profile", "Experience", "Education", "Skills", "Languages"].map(
-            (k) => newSection(k as Section["kind"])
-        ),
+        sections: sections.map((kind) => newSection(kind)),
         design: { ...defaults },
     };
     return resume;

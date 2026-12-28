@@ -197,12 +197,18 @@ details .fields {
 }
 .nextrow {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     justify-content: flex-end;
     margin-top: 20px;
 }
 .nextbtn {
     flex-direction: row-reverse;
     color: var(--purple);
+}
+.nextbtn.previous {
+    flex-direction: row;
+    margin-inline-end: auto;
 }
 .previewpane {
     background: var(--stage);
