@@ -49,9 +49,17 @@ if args.project:
         project_pages = [page for page in parsed if "Milestone" in page]
         assert len(project_pages) >= 2
         for page in project_pages:
-            assert args.project in page, (
-                f"Project heading missing from page: {page[:180]!r}"
+            # pypdf can insert spaces between glyphs in embedded variable fonts.
+            # PyMuPDF independently checks the exact searchable heading below.
+            heading_present = (
+                args.project in page
+                if parsed is extracted
+                else any(
+                    "".join(args.project.split()) in "".join(line.split())
+                    for line in page.splitlines()
+                )
             )
+            assert heading_present, f"Project heading missing from page: {page[:180]!r}"
         assert "(continued)" not in project_pages[0]
         assert all("(continued)" in page for page in project_pages[1:])
         for index, page in enumerate(parsed, 1):
