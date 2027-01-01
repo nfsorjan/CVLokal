@@ -26,6 +26,10 @@ if args.title:
 
 pages = [p.extract_text() for p in document.pages]
 text = "\n".join(pages)
+assert "127.0.0.1:4173" not in text, "Browser URL leaked into the printed CV"
+if args.project or args.website:
+    assert document.metadata.title == "Product Designer CV"
+    assert document.metadata.title not in text, "Browser title leaked into the CV"
 if args.ats_stress:
     with pymupdf.open(args.file) as pdf:
         extracted = [page.get_text() for page in pdf]

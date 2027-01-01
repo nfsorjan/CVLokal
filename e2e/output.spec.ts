@@ -34,6 +34,7 @@ test("accessible editing workspace and PDF reading order, Unicode and links", as
         path: file,
         preferCSSPageSize: true,
         printBackground: true,
+        displayHeaderFooter: true,
     });
     execFileSync("python", ["tools/check-pdf.py", file, "--website", website]);
 });
@@ -111,7 +112,7 @@ test("oversized projects repeat their heading and optional page number in print"
     await page.getByLabel("Page numbers", { exact: true }).check();
     await page.getByLabel("Margins (mm)").selectOption("12");
     const file = info.outputPath("numbered.pdf");
-    await page.pdf({ path: file, preferCSSPageSize: true });
+    await page.pdf({ path: file, preferCSSPageSize: true, displayHeaderFooter: true });
     execFileSync("python", [
         "tools/check-pdf.py",
         file,

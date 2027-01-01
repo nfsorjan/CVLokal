@@ -16,16 +16,28 @@ export function renderPreview(resume: Resume) {
         document.head.append(style);
     }
     const { page, margin, pageNumbers } = resume.design;
-    const footer = pageNumbers
-        ? '@bottom-center { content: counter(page) " / " counter(pages); font: 9pt sans-serif; }'
-        : "";
+    const footer = pageNumbers ? 'counter(page) " / " counter(pages)' : '""';
     // Give text extractors an explicit page boundary before the first content line.
     const runningLabel =
         resume.design.template === "ATS Classic"
-            ? `@top-left {content: "(${t("continued", resume.language)})"; font: italic 9pt Arial;}`
-            : "";
-    style.textContent = `@page { size: ${page}; margin: ${margin}mm; ${footer} ${runningLabel} }
-        @page :first { @top-left {content:none;} }`;
+            ? `"(${t("continued", resume.language)})"`
+            : '""';
+    // Explicit margin boxes replace the browser's title, URL, date and page count.
+    // Engines without margin boxes get the same inset inside each page fragment.
+    if ("CSSMarginRule" in window) {
+        style.textContent = `@page {
+            size: ${page}; margin: ${margin}mm;
+            @top-left { content: ${runningLabel}; font: italic 9pt Arial; }
+            @bottom-center { content: ${footer}; font: 9pt sans-serif; }
+        }
+        @page :first { @top-left { content: ""; } }`;
+    } else {
+        style.textContent = `@page { size: ${page}; margin: 0; }
+            @media print { #sheetwrap > .paper {
+                padding: ${margin}mm; box-decoration-break: clone;
+                -webkit-box-decoration-break: clone;
+            } }`;
+    }
 }
 
 export function scalePreview() {
