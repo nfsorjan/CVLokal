@@ -296,7 +296,7 @@ test("a Czech CV exports German labels, roles and technology names", async ({
         buffer: Buffer.from(JSON.stringify(source)),
     });
     await expect(page.locator("#sheetwrap")).toContainText(
-        "Mohu se přestěhovat do Horního Rakouska"
+        "Ochota přestěhovat se do Horního Rakouska"
     );
     await page.locator(".sidebtn[data-action=variant]").click();
     await page.locator('input[value="de-AT"]').check();

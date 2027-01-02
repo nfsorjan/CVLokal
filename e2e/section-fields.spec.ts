@@ -1,6 +1,39 @@
 import { test, expect, readSavedCVs } from "./workspace-fixture";
 import { sampleResume } from "../tests/sample-resume";
 
+test("work preferences share a header row and paragraph spacing survives a reload", async ({
+    page,
+}) => {
+    await page.goto("./#editor");
+    const preferences = page.locator("#sheetwrap .cvhead .cvpreferences");
+    await expect(preferences).toHaveCount(0);
+    await page.getByText("Work preferences", { exact: true }).click();
+    await page.getByLabel("Available to start").fill("Available immediately");
+    await expect(preferences).toHaveText("Available immediately");
+    await page.getByLabel("Would you move for a job?").selectOption("open");
+    await expect(preferences).toHaveText("Available immediately · Open to relocation");
+
+    await page.locator(".sectionlink").filter({ hasText: "Experience" }).click();
+    await page
+        .locator(".entry textarea")
+        .first()
+        .fill("First paragraph\n\nSecond paragraph");
+    const second = page
+        .locator("#sheetwrap .entry-line")
+        .filter({ hasText: "Second paragraph" });
+    await page.getByRole("button", { name: "Design", exact: true }).click();
+    const spacing = page.getByLabel("Paragraph spacing (pt)");
+    await spacing.selectOption("0");
+    await expect(second).toHaveCSS("padding-top", "0px");
+    await spacing.selectOption("12");
+    await expect(second).toHaveCSS("padding-top", "16px");
+    await expect(page.locator("#status")).toContainText("Saved locally");
+    await page.reload();
+    await page.emulateMedia({ media: "print" });
+    await expect(second).toHaveCSS("padding-top", "16px");
+    await expect(preferences).toBeVisible();
+});
+
 test("a legacy language level is editable and skill entries only ask for the skill", async ({
     page,
 }) => {

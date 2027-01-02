@@ -23,6 +23,7 @@ const aliases: Record<string, string> = {
     immediately: "Available immediately",
     sofort: "Available immediately",
     "nástup ihned": "Available immediately",
+    "nástup je možný ihned": "Available immediately",
     "nach vereinbarung": "Available by arrangement",
     "dle dohody": "Available by arrangement",
 };
@@ -101,7 +102,7 @@ export function relocationDestination(value: string, language: Language) {
     if (language === "cs") {
         const destination = czechDestinations[places.trim()];
         if (typeof destination === "string") {
-            return "Mohu se přestěhovat do " + destination;
+            return "Ochota přestěhovat se do " + destination;
         }
     }
     return t("Open to relocation to", language) + " " + places;

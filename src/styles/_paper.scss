@@ -76,6 +76,26 @@
 .cvcontacts a {
     overflow-wrap: anywhere;
 }
+.cvpreferences {
+    display: flex;
+    align-items: baseline;
+    justify-content: var(--align);
+    gap: 7px;
+    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    margin-top: 10px;
+    padding-top: 7px;
+    font-size: 0.92em;
+}
+.cvpreferences svg {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 0.2em;
+}
+.ats-classic .cvpreferences svg {
+    display: none;
+}
 .paper a {
     color: inherit;
     text-decoration: none;
@@ -124,7 +144,6 @@
     font-weight: 500;
 }
 .cventry p {
-    white-space: pre-line;
     margin: 4px 0 0;
 }
 .skills {
@@ -201,14 +220,17 @@
     display: none;
 }
 
-.paper .custom-list li,
-.paper .custom-paragraph {
-    white-space: pre-line;
-    overflow-wrap: anywhere;
+.detail-line {
+    display: block;
+    white-space: pre-wrap;
 }
-
-.cvbody:has(> p:first-child) {
-    padding-top: 6mm;
+.detail-line + .detail-line,
+.paper .custom-paragraph + .custom-paragraph,
+.paper .custom-list li + li {
+    margin-top: var(--paragraph-gap);
+}
+.paper .custom-paragraph {
+    margin-bottom: 0;
 }
 .entry-table {
     width: 100%;
@@ -223,4 +245,7 @@
 }
 .entry-line {
     white-space: pre-wrap;
+}
+.entry-table tr + tr > .entry-line {
+    padding-top: var(--paragraph-gap);
 }

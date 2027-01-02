@@ -27,6 +27,16 @@ export function sectionHeading(section: Section, language: string) {
         : section.name;
 }
 
+function detailLines(text: string) {
+    return text.split(/\r?\n/).filter((line) => line.trim());
+}
+
+function renderParagraphs(text: string) {
+    return detailLines(text)
+        .map((line) => `<span class="detail-line">${escapeHTML(line)}</span>`)
+        .join("\n");
+}
+
 function renderEntry(
     entry: Section["entries"][number],
     resume: Resume,
@@ -63,17 +73,13 @@ function renderEntry(
         <div class="employer">${escapeHTML(subtitle)}</div>`;
     if (entry.details && (entry.title || entry.subtitle)) {
         // The print engine repeats the table header when an entry is taller than a page.
-        const paragraphs = entry.details
-            .split(/\r?\n/)
-            .map(
-                (line) =>
-                    `<tr><td class="entry-line">${escapeHTML(line) || "<br>"}</td></tr>`
-            )
+        const paragraphs = detailLines(entry.details)
+            .map((line) => `<tr><td class="entry-line">${escapeHTML(line)}</td></tr>`)
             .join("");
         return `<table role="presentation" class="cventry entry-table ${entry.pageBreakBefore ? "page-break" : ""}"><thead><tr><td>${heading}</td></tr></thead>
             <tbody>${paragraphs}${link ? `<tr><td>${link}</td></tr>` : ""}</tbody></table>`;
     }
-    const details = entry.details ? `<p>${escapeHTML(entry.details)}</p>` : "";
+    const details = entry.details ? `<p>${renderParagraphs(entry.details)}</p>` : "";
     return `<div class="cventry ${entry.pageBreakBefore ? "page-break" : ""}">${heading}${details}${link}</div>`;
 }
 
@@ -114,12 +120,12 @@ function sectionHTML(section: Section, resume: Resume) {
 
     let content: string;
     if (layout === "Bullet list") {
-        content = `<ul class="custom-list">${rows.map((entry) => `<li class="${entry.pageBreakBefore ? "page-break" : ""}">${escapeHTML(entry.details)}</li>`).join("")}</ul>`;
+        content = `<ul class="custom-list">${rows.map((entry) => `<li class="${entry.pageBreakBefore ? "page-break" : ""}">${renderParagraphs(entry.details)}</li>`).join("")}</ul>`;
     } else if (layout === "Paragraphs") {
         content = rows
             .map(
                 (entry) =>
-                    `<p class="custom-paragraph ${entry.pageBreakBefore ? "page-break" : ""}">${escapeHTML(entry.details)}</p>`
+                    `<p class="custom-paragraph ${entry.pageBreakBefore ? "page-break" : ""}">${renderParagraphs(entry.details)}</p>`
             )
             .join("");
     } else if (
@@ -191,6 +197,15 @@ export function paper(resume: Resume) {
         return contact(icon, text, url);
     }
 
+    const preferences = [
+        localizedChoice(personal.availability, availability, resume.language) ??
+            personal.availability,
+        relocationLine(personal, resume.language),
+    ].filter(Boolean);
+    const preferenceRow = preferences.length
+        ? `<div class="cvpreferences">${iconMarkup("work")}<span>${preferences.map(escapeHTML).join(' <span aria-hidden="true">·</span> ')}</span></div>`
+        : "";
+
     const paperStyle = [
         `--accent:${design.accent}`,
         `--docfont:'${design.font}'`,
@@ -198,6 +213,7 @@ export function paper(resume: Resume) {
         `--leading:${design.spacing}`,
         `--docmargin:${design.margin}mm`,
         `--gap:${design.gap}pt`,
+        `--paragraph-gap:${design.paragraphGap}pt`,
         `--align:${design.align}`,
         `--pw:${design.page === "A4" ? "210mm" : "8.5in"}`,
         `--ph:${design.page === "A4" ? "297mm" : "11in"}`,
@@ -225,19 +241,9 @@ export function paper(resume: Resume) {
                     ${webContact("repository", personal.github)}
                     ${webContact("work", personal.linkedin)}
                 </div>
+                ${preferenceRow}
             </header>
             <div class="cvbody">
-                ${[
-                    localizedChoice(
-                        personal.availability,
-                        availability,
-                        resume.language
-                    ) ?? personal.availability,
-                    relocationLine(personal, resume.language),
-                ]
-                    .filter(Boolean)
-                    .map((x) => "<p>" + escapeHTML(x) + "</p>")
-                    .join("")}
                 ${resume.sections.map((section) => sectionHTML(section, resume)).join("")}
             </div>
         </article>

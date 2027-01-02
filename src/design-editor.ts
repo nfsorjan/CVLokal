@@ -35,6 +35,7 @@ export function designEditor(resume: Resume) {
             ${select("Font size", "size", [9, 10, 11, 12, 13], design.size)}
             ${select("Margins (mm)", "margin", [10, 12, 15, 20, 25], design.margin)}
             ${select("Spacing", "spacing", [1.2, 1.45, 1.6, 1.8], design.spacing)}
+            ${select("Paragraph spacing (pt)", "paragraphGap", [0, 3, 6, 9, 12], design.paragraphGap)}
             ${select("Pagination", "pagination", paginationModes, design.pagination ?? "Balanced")}
             ${select("Page size", "page", ["A4", "Letter"], design.page)}
             ${select("Header alignment", "align", ["left", "center"], design.align)}

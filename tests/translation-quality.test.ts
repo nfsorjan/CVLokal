@@ -8,9 +8,19 @@ import {
     availability,
     localizedChoice,
     localizedRegions,
+    relocationDestination,
 } from "../src/translator/structured-fields";
 
 beforeAll(initLocale);
+
+test.each([
+    ["cs", "Nástup možný ihned · Ochota přestěhovat se do Horního Rakouska"],
+    ["de-AT", "Ab sofort verfügbar · Umzugsbereit nach Oberösterreich"],
+] as const)("work preferences use concise CV wording in %s", (language, expected) => {
+    const start = localizedChoice("Nástup je možný ihned", availability, language);
+    const relocation = relocationDestination("Upper Austria", language);
+    expect([start, relocation].join(" · ")).toBe(expected);
+});
 
 test("recognized availability and regions use the CV locale, including older Czech free text", () => {
     expect(localizedChoice("Nástup je možný ihned", availability, "de-AT")).toBe(
