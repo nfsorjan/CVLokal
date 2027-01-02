@@ -9,7 +9,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("file")
 parser.add_argument("--letter-name", help="Check a US Letter CV bearing this name.")
 parser.add_argument("--title", help="Check the embedded PDF title.")
-parser.add_argument("--website", help="Expected website link from the CV under test.")
+parser.add_argument("--headings", nargs="+", help="Expected section headings in order.")
+parser.add_argument(
+    "--website", nargs="+", help="Expected contact links from the CV under test."
+)
 parser.add_argument(
     "--project", help="Check project continuation headings and page numbering."
 )
@@ -19,6 +22,17 @@ parser.add_argument(
     help="Check long ATS entries and unique identifying fields.",
 )
 args = parser.parse_args()
+if args.headings:
+    with pymupdf.open(args.file) as pdf:
+        lines = [
+            line.strip().casefold()
+            for page in pdf
+            for line in page.get_text().splitlines()
+        ]
+    expected = [heading.casefold() for heading in args.headings]
+    assert [line for line in lines if line in expected] == expected
+    raise SystemExit(0)
+
 document = PdfReader(args.file)
 if args.title:
     assert document.metadata.title == args.title, document.metadata.title
@@ -91,4 +105,5 @@ links = [
     for ref in page.get("/Annots", [])
 ]
 assert args.website, "Supply the CV website for the link check"
-assert args.website in links, f"Missing PDF link: {args.website}"
+for url in args.website:
+    assert url in links, f"Missing PDF link: {url}"

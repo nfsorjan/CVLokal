@@ -7,7 +7,9 @@ export function fieldIssue(key: string, value: string) {
     if (!value) {
         return "";
     }
-    if ((key === "p.website" || key.endsWith(".url")) && !safeURL(value)) {
+    const urlField =
+        ["p.website", "p.github", "p.linkedin"].includes(key) || key.endsWith(".url");
+    if (urlField && !safeURL(value)) {
         return t("Use a valid HTTP or HTTPS address.");
     }
     if (key === "p.email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {

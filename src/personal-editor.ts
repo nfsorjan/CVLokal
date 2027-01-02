@@ -41,6 +41,8 @@ export function personalEditor(resume: Resume) {
             ${field("Phone number", "p.phone", personal.phone, true, "phone")}
             ${field("Location", "p.location", personal.location, true, "pin", false, resume.design.template === "ATS Classic" ? t("City, country code (e.g. Linz, AT)") : "")}
             ${field("Website", "p.website", personal.website, true, "web")}
+            ${field("GitHub", "p.github", personal.github, true, "repository", false, "github.com/jan-novak")}
+            ${field("LinkedIn", "p.linkedin", personal.linkedin, true, "work", false, "linkedin.com/in/jan-novak")}
         </div>
         <details class="workprefs">
             <summary>${iconMarkup("work")} ${t("Work preferences")}</summary>

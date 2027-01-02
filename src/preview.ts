@@ -174,13 +174,6 @@ export function paper(resume: Resume) {
     const phoneDigits = personal.phone.replace(/[\s.-]/g, "");
     const phoneURL =
         ats && /^\+[1-9]\d{1,14}$/.test(phoneDigits) ? "tel:" + phoneDigits : "";
-    const websiteURL = safeURL(personal.website);
-    const websiteText =
-        design.template === "ATS Classic" &&
-        websiteURL &&
-        !/^https?:\/\//i.test(personal.website)
-            ? "https://" + personal.website
-            : personal.website;
     const contact = (icon: Icon, value: string, url = "") =>
         value
             ? /* HTML */ `
@@ -189,11 +182,15 @@ export function paper(resume: Resume) {
                   </span>
               `
             : "";
-    const sections = [...resume.sections];
-    if (design.template === "Graduate" || design.template === "Engineer") {
-        const first = design.template === "Graduate" ? "Education" : "Skills";
-        sections.sort((a, b) => Number(b.kind === first) - Number(a.kind === first));
+    function webContact(icon: Icon, address: string) {
+        const url = safeURL(address);
+        const text =
+            ats && url && !/^https?:\/\//i.test(address)
+                ? "https://" + address
+                : address;
+        return contact(icon, text, url);
     }
+
     const paperStyle = [
         `--accent:${design.accent}`,
         `--docfont:'${design.font}'`,
@@ -224,7 +221,9 @@ export function paper(resume: Resume) {
                     ${contact("mail", personal.email, personal.email ? "mailto:" + encodeURIComponent(personal.email) : "")}
                     ${contact("phone", personal.phone, phoneURL)}
                     ${contact("pin", labelled("Location", personal.location))}
-                    ${contact("web", websiteText, websiteURL)}
+                    ${webContact("web", personal.website)}
+                    ${webContact("repository", personal.github)}
+                    ${webContact("work", personal.linkedin)}
                 </div>
             </header>
             <div class="cvbody">
@@ -239,7 +238,7 @@ export function paper(resume: Resume) {
                     .filter(Boolean)
                     .map((x) => "<p>" + escapeHTML(x) + "</p>")
                     .join("")}
-                ${sections.map((section) => sectionHTML(section, resume)).join("")}
+                ${resume.sections.map((section) => sectionHTML(section, resume)).join("")}
             </div>
         </article>
     `;

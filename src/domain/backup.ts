@@ -32,6 +32,8 @@ export function parseBackup(raw: string): Resume[] {
     for (const record of imported) {
         const urls = [
             record.personal.website,
+            record.personal.github,
+            record.personal.linkedin,
             ...record.sections.flatMap((s) => s.entries.map((e) => e.url)),
         ];
         if (urls.some((url) => url && !safeURL(url))) {

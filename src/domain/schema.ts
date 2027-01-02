@@ -61,6 +61,8 @@ const personal = z.object({
     phone: short,
     location: short,
     website: short,
+    github: short.default(""),
+    linkedin: short.default(""),
     availability: short,
     relocation: short,
     relocationMode: z.enum(["omit", "open", "places", "local", "custom"]).optional(),

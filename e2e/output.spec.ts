@@ -2,6 +2,29 @@ import { test, expect, readSavedCVs } from "./workspace-fixture";
 import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
 
+for (const template of ["Graduate", "Engineer"]) {
+    test(`${template} respects reordered sections in the preview and PDF`, async ({
+        page,
+    }, info) => {
+        await page.goto("./#editor");
+        await page.getByRole("button", { name: "Design", exact: true }).click();
+        await page.locator(`[data-action="template:${template}"]`).click();
+        await page.getByRole("button", { name: "Manage sections" }).click();
+        const rows = page.getByRole("dialog").locator(".listrow");
+        const original = await rows.locator("b").allTextContents();
+        await rows.first().getByRole("button", { name: "Move down" }).click();
+        const expected = [original[1], original[0], ...original.slice(2)];
+        await expect(rows.locator("b")).toHaveText(expected);
+        await page.getByRole("button", { name: "Close", exact: true }).click();
+        await expect(page.locator("#sheetwrap .cvsection h3")).toHaveText(expected);
+
+        await page.evaluate(() => document.fonts.ready);
+        const file = info.outputPath("section-order.pdf");
+        await page.pdf({ path: file, preferCSSPageSize: true });
+        execFileSync("python", ["tools/check-pdf.py", file, "--headings", ...expected]);
+    });
+}
+
 test("accessible editing workspace and PDF reading order, Unicode and links", async ({
     page,
 }, info) => {
@@ -10,6 +33,21 @@ test("accessible editing workspace and PDF reading order, Unicode and links", as
     await page.getByLabel("Last name", { exact: true }).fill("Müller");
     const website = "https://portfolio.example.test/prace";
     await page.getByLabel("Website", { exact: true }).fill(website);
+    const github = "github.com/example-designer";
+    const linkedin = "https://www.linkedin.com/in/example-designer";
+    await page.getByLabel("GitHub", { exact: true }).fill(github);
+    await page.getByLabel("LinkedIn", { exact: true }).fill(linkedin);
+    await expect(page.locator("#status")).toContainText("Saved locally");
+    await page.reload();
+    const contacts = page.locator("#sheetwrap .cvcontacts");
+    await expect(contacts.getByRole("link", { name: github })).toHaveAttribute(
+        "href",
+        "https://" + github
+    );
+    await expect(contacts.getByRole("link", { name: linkedin })).toHaveAttribute(
+        "href",
+        linkedin
+    );
     const audit = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
@@ -36,7 +74,14 @@ test("accessible editing workspace and PDF reading order, Unicode and links", as
         printBackground: true,
         displayHeaderFooter: true,
     });
-    execFileSync("python", ["tools/check-pdf.py", file, "--website", website]);
+    execFileSync("python", [
+        "tools/check-pdf.py",
+        file,
+        "--website",
+        website,
+        "https://" + github,
+        linkedin,
+    ]);
 });
 
 test("visual template gallery", async ({ page }) => {

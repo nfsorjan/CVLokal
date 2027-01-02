@@ -50,6 +50,8 @@ export function makeResume(
             phone: "",
             location: "",
             website: "",
+            github: "",
+            linkedin: "",
             availability: "",
             relocation: "",
             photo: "",
